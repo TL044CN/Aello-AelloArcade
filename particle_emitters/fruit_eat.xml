@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Snake fruit-eat burst - a small golden sparkle "pop" spawned via
+  ParticleBurstPool::spawn() from SnakeLayer::step() whenever the snake's head
+  reaches the food cell (see BreakoutLayer.hpp's brick_break_*.xml siblings
+  for the same instant-burst-via-high-EmissionRate technique). Not tinted to
+  match the fruit sprite's own red - a bright reward sparkle reads better than
+  a same-hue blend the player can barely see against the red apple it's
+  celebrating.
+-->
+<ParticleEmitter>
+    <EmissionRate>500.0</EmissionRate>
+    <MaxParticles>14</MaxParticles>
+
+    <Lifetime min="0.3" max="0.5"/>
+
+    <SpawnVolume>
+        <Min x="-0.3" y="-0.3" z="0.0"/>
+        <Max x="0.3" y="0.3" z="0.0"/>
+    </SpawnVolume>
+
+    <VelocityRange>
+        <Min x="-1.8" y="-1.8" z="0.0"/>
+        <Max x="1.8" y="1.8" z="0.0"/>
+    </VelocityRange>
+
+    <Size start="0.2" end="0.02"/>
+
+    <Color>
+        <Start r="1.0" g="0.95" b="0.5" a="1.0"/>
+        <End r="1.0" g="0.4" b="0.1" a="0.0"/>
+    </Color>
+
+    <Texture>textures/particle_spark.png</Texture>
+    <BlendMode>Additive</BlendMode>
+</ParticleEmitter>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Breakout block-break burst, row 1's color (see BreakoutLayer.hpp's
+  rowColor switch, glm::vec3(0.95f, 0.6f, 0.1f)) - see brick_break_red.xml's
+  own comment for the shared shape/reasoning across all 5 row-color siblings.
+-->
+<ParticleEmitter>
+    <EmissionRate>600.0</EmissionRate>
+    <MaxParticles>16</MaxParticles>
+
+    <Lifetime min="0.35" max="0.6"/>
+
+    <SpawnVolume>
+        <Min x="-0.6" y="-0.2" z="0.0"/>
+        <Max x="0.6" y="0.2" z="0.0"/>
+    </SpawnVolume>
+
+    <VelocityRange>
+        <Min x="-2.2" y="-2.2" z="0.0"/>
+        <Max x="2.2" y="2.2" z="0.0"/>
+    </VelocityRange>
+
+    <Size start="0.24" end="0.02"/>
+
+    <Color>
+        <Start r="1.0" g="0.7" b="0.2" a="1.0"/>
+        <End r="0.6" g="0.35" b="0.05" a="0.0"/>
+    </Color>
+
+    <Texture>textures/particle_spark.png</Texture>
+    <BlendMode>Additive</BlendMode>
+</ParticleEmitter>

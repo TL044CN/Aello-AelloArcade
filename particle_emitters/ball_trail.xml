@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ParticleEmitter>
+    <EmissionRate>45.0</EmissionRate>
+    <MaxParticles>30</MaxParticles>
+
+    <Lifetime min="0.18" max="0.32"/>
+
+    <SpawnVolume>
+        <Min x="-0.05" y="-0.05" z="0.0"/>
+        <Max x="0.05" y="0.05" z="0.0"/>
+    </SpawnVolume>
+
+    <VelocityRange>
+        <Min x="-0.15" y="-0.15" z="0.0"/>
+        <Max x="0.15" y="0.15" z="0.0"/>
+    </VelocityRange>
+
+    <Size start="0.22" end="0.02"/>
+
+    <Color>
+        <Start r="1.0" g="0.75" b="0.35" a="0.85"/>
+        <End r="1.0" g="0.25" b="0.05" a="0.0"/>
+    </Color>
+
+    <Texture>textures/particle_spark.png</Texture>
+    <BlendMode>Additive</BlendMode>
+</ParticleEmitter>

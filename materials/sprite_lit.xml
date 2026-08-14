@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RpgLayer's own lit sprite material - identical shape to materials/sprite.xml
+  (same shared atlas, same Alpha blending, since RPG's characters still have
+  real transparent backgrounds), but through sprite_lit_vert.hlsl/
+  sprite_lit_frag.hlsl instead: adds a LightBuffer-driven ambient + point-light
+  pass so the RPG map can be darkened and lit by torches (see RpgLayer's
+  own LightSet). Deliberately a SEPARATE material from sprite.xml rather than
+  adding lighting to that shader pair directly - sprite.xml is shared by
+  Breakout (paddle/ball) and Snake, neither of which want or push a LightSet,
+  and this material's different shader files already give it a distinct
+  PipelineDesc hash (same precedent as materials/brick.xml vs sprite.xml), so
+  there's no pipeline-cache collision risk either way.
+-->
+<Material>
+    <Shaders>
+        <Vertex>shaders/sprite_lit_vert.spv</Vertex>
+        <Fragment>shaders/sprite_lit_frag.spv</Fragment>
+    </Shaders>
+    <Pipeline>
+        <BlendMode>Alpha</BlendMode>
+    </Pipeline>
+    <Textures>
+        <diffuseTexture atlas="atlases/sprite_atlas.xml" region="white" filter="Nearest"/>
+    </Textures>
+</Material>

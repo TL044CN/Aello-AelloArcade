@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Snake's segment/food material - flat-tinted white texture for segments,
+    the real fruit_1.png sprite for food (see atlases/sprite_atlas.xml's
+    "fruit" region) - built against the glow-capable fragment shader
+    (fragment_shader.spv, the same one Breakout's bricks use) rather than
+    sprite_frag.spv - that's what SnakeLayer's pipeline was already built
+    with before this migration, kept as-is rather than silently changing it
+    to sprite_frag.spv. Snake never calls setGlowIntensity() above 0, so the
+    glow term stays inert; per-segment/food tint stays RSprite's own `color`
+    argument (food now passes white, letting the sprite's own art show
+    through unmodified).
+
+    BlendMode Alpha: fruit_1.png has a real transparent background (like
+    materials/sprite.xml's player/guard/merchant/obstacle - see that file's
+    own comment for the same reasoning) - without it, a transparent pixel
+    renders solid black instead of showing the floor underneath. The
+    segment/white region stays fully opaque everywhere, so this is a no-op
+    for it - safe to apply materialwide. This does mean this material's
+    PipelineDesc now collides (by design) with materials/brick.xml's - same
+    shaders, same blend mode, and both source the one shared atlas texture,
+    so sharing that cached pipeline is correct, not the aliasing risk
+    sprite.xml's own comment warns about (that risk is specifically about two
+    DIFFERENT textures colliding under one hash - not the case here). Sources
+    its texture from the same shared atlas as everything else (see
+    materials/sprite.xml's own comment).
+-->
+<Material>
+    <Shaders>
+        <Vertex>shaders/vertex_shader.spv</Vertex>
+        <Fragment>shaders/fragment_shader.spv</Fragment>
+    </Shaders>
+    <Pipeline>
+        <BlendMode>Alpha</BlendMode>
+    </Pipeline>
+    <Textures>
+        <diffuseTexture atlas="atlases/sprite_atlas.xml" region="white" filter="Nearest" />
+    </Textures>
+</Material>

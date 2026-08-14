@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The one shared material for every flat, non-glow sprite in the app - white
+  (flat-tinted paddle/ball), the cobble tileset (floor/wall), and the
+  character sprites (player/guard/merchant/obstacle) are all packed into one
+  GPU-side atlas (atlases/sprite_atlas.xml) at load time, so every one of
+  those objects - regardless of which region it samples - can share this
+  single material/pipeline. No CullMode salting needed: unlike having one
+  material per source texture (which forces distinct PipelineDesc hashes for
+  otherwise-identical pipelines just to avoid IMaterialAsset::instantiate()'s
+  cache silently reusing one pipeline for two different textures), there is
+  now only ONE texture in play here, period - every RSprite drawing through
+  this material binds the exact same atlas, so sharing the cached pipeline is
+  correct, not a collision. Per-instance tint (paddle/ball color) stays
+  RSprite's own `color` constructor argument. The "region" below is nominal -
+  each RSprite fetches its own region's UVRect directly from the atlas asset
+  (see ITextureAtlasAsset::getRegion()) rather than relying on this one.
+
+  BlendMode Alpha: the character sprites (player/guard/merchant/obstacle)
+  have real transparent backgrounds (verified - proper alpha channels), but
+  the default BlendMode::None ignores alpha and draws every pixel opaque,
+  so a transparent background pixel was rendering as solid black instead of
+  showing the floor underneath. The floor/wall/white regions are fully
+  opaque everywhere, so this is a no-op for them - safe to apply materialwide.
+-->
+<Material>
+    <Shaders>
+        <Vertex>shaders/vertex_shader.spv</Vertex>
+        <Fragment>shaders/sprite_frag.spv</Fragment>
+    </Shaders>
+    <Pipeline>
+        <BlendMode>Alpha</BlendMode>
+    </Pipeline>
+    <Textures>
+        <diffuseTexture atlas="atlases/sprite_atlas.xml" region="white" filter="Nearest"/>
+    </Textures>
+</Material>

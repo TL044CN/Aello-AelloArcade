@@ -1,0 +1,28 @@
+<TextureAtlas>
+    <!--
+      Normal-map counterpart to atlases/floor_atlas.xml - a structural
+      mirror (identical single <Image>, identical Grid/Tile entries) of that
+      atlas, differing only in which texture file it packs
+      (cobble_tileset_normal.png, copied from AelloTest/textures/ - byte-
+      identical tileset to cobble_tileset.png, just its normal map) - see
+      floor_atlas.xml's own comment on why a NormalMap needs its own
+      independently-packed, single-image atlas rather than reusing/extending
+      the shared atlases/sprite_atlas.xml.
+    -->
+    <Image path="textures/cobble_tileset_normal.png">
+        <Grid tileWidth="16" tileHeight="16">
+            <Tile id="cobble.floor" col="8" row="2"/>
+            <Tile id="cobble.wall" col="8" row="1"/>
+
+            <Tile id="cobble.wall.n" col="8" row="1"/>
+            <Tile id="cobble.wall.s" col="8" row="3"/>
+            <Tile id="cobble.wall.w" col="7" row="2"/>
+            <Tile id="cobble.wall.e" col="9" row="2"/>
+
+            <Tile id="cobble.wall.nw" col="7" row="1"/>
+            <Tile id="cobble.wall.ne" col="9" row="1"/>
+            <Tile id="cobble.wall.sw" col="7" row="3"/>
+            <Tile id="cobble.wall.se" col="9" row="3"/>
+        </Grid>
+    </Image>
+</TextureAtlas>

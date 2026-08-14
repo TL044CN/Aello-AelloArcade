@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Breakout brick material - glow-capable fragment shader, alpha-blended so the
+  glow falloff region can fade. Uses a different fragment shader than
+  sprite.xml, so its PipelineDesc hash is already distinct - no CullMode
+  salt needed. Per-row tint stays RSprite's own `color` argument. Sources its
+  texture from the same shared atlas as everything else (see
+  materials/sprite.xml's own comment) rather than a separate white.png
+  load - the "white" region is the only thing this material actually needs.
+-->
+<Material>
+    <Shaders>
+        <Vertex>shaders/vertex_shader.spv</Vertex>
+        <Fragment>shaders/fragment_shader.spv</Fragment>
+    </Shaders>
+    <Pipeline>
+        <BlendMode>Alpha</BlendMode>
+    </Pipeline>
+    <Textures>
+        <diffuseTexture atlas="atlases/sprite_atlas.xml" region="white" filter="Nearest"/>
+    </Textures>
+</Material>

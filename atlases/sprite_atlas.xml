@@ -1,0 +1,41 @@
+<TextureAtlas>
+    <Image path="textures/white.png" id="white"/>
+    <Image path="textures/cobble_tileset.png">
+        <Grid tileWidth="16" tileHeight="16">
+            <Tile id="cobble.floor" col="8" row="2"/>
+            <Tile id="cobble.wall" col="8" row="1"/>
+
+            <Tile id="cobble.wall.n" col="8" row="1"/>
+            <Tile id="cobble.wall.s" col="8" row="3"/>
+            <Tile id="cobble.wall.w" col="7" row="2"/>
+            <Tile id="cobble.wall.e" col="9" row="2"/>
+
+            <Tile id="cobble.wall.nw" col="7" row="1"/>
+            <Tile id="cobble.wall.ne" col="9" row="1"/>
+            <Tile id="cobble.wall.sw" col="7" row="3"/>
+            <Tile id="cobble.wall.se" col="9" row="3"/>
+
+            <Tile id="obstacle.chasm.s" col="0" row="0"/>
+            <Tile id="obstacle.chasm.n" col="0" row="1"/>
+            <Tile id="obstacle.chasm.e" col="3" row="4"/>
+            <Tile id="obstacle.chasm.w" col="4" row="4"/>
+            <Tile id="obstacle.chasm.nw" col="1" row="0"/>
+            <Tile id="obstacle.chasm.ne" col="2" row="0"/>
+            <Tile id="obstacle.chasm.sw" col="1" row="1"/>
+            <Tile id="obstacle.chasm.se" col="2" row="1"/>
+            <Tile id="obstacle.chasm.hole" col="4" row="0"/>
+        </Grid>
+    </Image>
+    <Image path="textures/player_walk.png">
+        <Grid tileWidth="32" tileHeight="32">
+            <Line id="player.walk.down" row="0" startCol="0" frameCount="3" frameDuration="0.11" loop="true"/>
+            <Line id="player.walk.up" row="1" startCol="0" frameCount="3" frameDuration="0.11" loop="true"/>
+            <Line id="player.walk.left" row="2" startCol="0" frameCount="3" frameDuration="0.11" loop="true"/>
+            <Line id="player.walk.right" row="3" startCol="0" frameCount="3" frameDuration="0.11" loop="true"/>
+        </Grid>
+    </Image>
+    <Image path="textures/guard.png" id="guard"/>
+    <Image path="textures/merchant.png" id="merchant"/>
+    <Image path="textures/obstacle_tile.png" id="obstacle"/>
+    <Image path="textures/fruit_1.png" id="fruit"/>
+</TextureAtlas>

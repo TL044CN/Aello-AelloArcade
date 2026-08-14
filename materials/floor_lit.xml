@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RpgLayer's floor/wall material - normal-mapped, shadow-sampling lit cobble
+  tileset. Deliberately on its own pipeline (own descriptor set), separate
+  from materials/sprite_lit.xml (used by the player/NPC/obstacle sprites,
+  which have no normal-map art) - see this material's own atlases
+  (atlases/floor_atlas.xml / floor_atlas_normal.xml, both single-image,
+  cobble-only) for why a NormalMap needs an independently-packed atlas that
+  can't safely extend the shared atlases/sprite_atlas.xml.
+
+  PointShadowMap0..3 are NOT declared here - they're the engine's own
+  offscreen shadow-map render targets, bound programmatically via
+  IPipeline::bindTexture() in RpgLayer::onAttach() once the shadow maps
+  exist, not file-based textures the material system loads.
+-->
+<Material>
+    <Shaders>
+        <Vertex>shaders/floor_lit_vert.spv</Vertex>
+        <Fragment>shaders/floor_lit_frag.spv</Fragment>
+    </Shaders>
+    <Pipeline>
+        <BlendMode>Alpha</BlendMode>
+    </Pipeline>
+    <Textures>
+        <diffuseTexture atlas="atlases/floor_atlas.xml" region="cobble.floor" filter="Nearest"/>
+        <NormalMap atlas="atlases/floor_atlas_normal.xml" region="cobble.floor" filter="Nearest"/>
+    </Textures>
+</Material>
