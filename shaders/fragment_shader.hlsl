@@ -34,9 +34,15 @@ float4 main(PSInput input) : SV_TARGET
     float2 centered = abs(input.localUV - 0.5) * 2.0; // 0 at center, 1 at edges
     float distFromEdge = max(centered.x, centered.y); // Box distance: 0 at center, 1 at edge
 
+    // Radial (Euclidean) distance from center - used only for the glow band
+    // below, so it reads as a soft rounded halo instead of tracing the
+    // brick's own rectangular silhouette outward.
+    float radialDist = length(centered);
+
     // Inner brick region (0 to 0.7) - solid rectangular brick with color variation
     float innerBound = 0.7;
-    float outerBound = 1.35;
+    float glowStart = 0.7;
+    float glowEnd = 1.3;
 
     if (distFromEdge < innerBound)
     {
@@ -45,19 +51,15 @@ float4 main(PSInput input) : SV_TARGET
         float3 variedColor = input.color * texSample.rgb * (0.9 + variation);
         return float4(variedColor, texSample.a);
     }
-    else if (distFromEdge < outerBound)
+    else if (radialDist < glowEnd)
     {
-        // Glow region - smooth falloff from brick edge outward
-        float glowStart = innerBound;
-        float glowEnd = outerBound;
-        float glowFactor = 1.0 - smoothstep(glowStart, glowEnd, distFromEdge);
-
-        // Glow intensity combines distance falloff with music reactivity
+        // Flat emissive glow - a solid tint fading smoothly outward, never
+        // sampling the brick texture. Sampling texSample here used to
+        // stretch/echo the brick art into the padding region added by
+        // RSprite::setRenderScale() instead of reading as a plain glow.
+        float glowFactor = 1.0 - smoothstep(glowStart, glowEnd, radialDist);
         float alpha = glowFactor * input.glowIntensity * 0.8;
-
-        // Glow color is brighter and more saturated than base
-        float3 glowColor = input.color * texSample.rgb * (1.5 + input.glowIntensity * 2.0);
-
+        float3 glowColor = input.color * (1.5 + input.glowIntensity * 2.0);
         return float4(glowColor, alpha);
     }
     else

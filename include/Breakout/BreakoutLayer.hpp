@@ -39,6 +39,7 @@
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 
+#include <array>
 #include <cmath>
 #include <format>
 #include <memory>
@@ -93,8 +94,8 @@ private:
   uint32_t mWindowWidth;
   uint32_t mWindowHeight;
 
-  AudioSystem& mAudioSystem;
-  AudioSettings& mAudioSettings;
+  AudioSystem &mAudioSystem;
+  AudioSettings &mAudioSettings;
   std::shared_ptr<IAudioAsset> mBounceSfx;
   std::shared_ptr<IAudioAsset> mBreakSfx;
   std::shared_ptr<IAudioAsset> mLoseSfx;
@@ -147,6 +148,13 @@ private:
   std::vector<std::unique_ptr<RSprite>> mBricks;
   std::vector<uint8_t> mBrickHits;
   std::vector<glm::vec3> mBrickBaseColors;
+  /// @brief The "brick.state.N" regions of atlases/sprite_atlas.xml's
+  ///        BreakoutBrick.png sub-image, resolved once in onAttach() - index
+  ///        0 is the undamaged sprite, index ceBrickRows-1 the most-cracked.
+  ///        A row's brick has ceBrickRows-i (i=row) HP, so hitsTaken (0 on
+  ///        spawn, incrementing once per hit) always stays a valid index
+  ///        here - see brickStateUV().
+  std::array<UVRect, ceBrickRows> mBrickStateUVs;
   std::unique_ptr<ScreenTextLabel> mHud;
 
   /// @brief The ONE texture every particle effect in this layer draws with
@@ -172,7 +180,7 @@ private:
   ///        captures `this` (it's registered once in onAttach(), long before
   ///        any specific frame's IRenderer& exists), so this is how it
   ///        reaches an IRenderer& to spawn a brick-break burst with.
-  IRenderer* mFrameRenderer = nullptr;
+  IRenderer *mFrameRenderer = nullptr;
 
   /// @brief Explicit zero gravity - the ball is the only entity with nonzero
   ///        inverseMass, so it's the only one integrate() ever touches; left at
@@ -212,19 +220,28 @@ private:
     return body;
   }
 
+  /// @brief The BreakoutBrick.png region for a brick's current damage state
+  /// @param row The brick's row (0-based) - its max HP is row+1
+  /// @param hitsRemaining The brick's current mBrickHits entry, in [1, row+1]
+  /// @return The "brick.state.N" region for hitsTaken = (row+1) -
+  ///         hitsRemaining, which stays in [0, ceBrickRows-1] by construction
+  UVRect brickStateUV(int row, uint8_t hitsRemaining) const {
+    return mBrickStateUVs[(row + 1) - hitsRemaining];
+  }
+
   /// @brief Reposition the ball above the paddle with a fixed starting velocity
   void resetBall() {
-    auto& registry = mWorld.registry();
+    auto &registry = mWorld.registry();
     registry.get<Aello::Physics::Transform>(mBallEntity).position = glm::vec3(
         mPaddleX, cePaddleY + cePaddleSize.y * 0.5f + ceBallSize.y, 0.0f);
     registry.get<Aello::Physics::RigidBody>(mBallEntity).velocity =
-      glm::vec3(ceBallSpeed * 0.6f, ceBallSpeed * 0.8f, 0.0f);
+        glm::vec3(ceBallSpeed * 0.6f, ceBallSpeed * 0.8f, 0.0f);
     mBallRotation = 0.0f;
     mBallRotationSpeed = 5.0f; // Initial rotation speed
     if (mBall)
-      mBall->setCenter(
-          *mSpritePipeline,
-          glm::vec2(mPaddleX, cePaddleY + cePaddleSize.y * 0.5f + ceBallSize.y));
+      mBall->setCenter(*mSpritePipeline,
+                       glm::vec2(mPaddleX, cePaddleY + cePaddleSize.y * 0.5f +
+                                               ceBallSize.y));
   }
 
   /// @brief Start a fresh round - all bricks alive, lives/score reset,
@@ -235,18 +252,19 @@ private:
     mRoundOver = false;
     mWon = false;
 
-    auto& registry = mWorld.registry();
+    auto &registry = mWorld.registry();
     glm::vec3 brickHalfExtents(ceBrickSize.x * 0.5f, ceBrickSize.y * 0.5f,
                                ceColliderZHalfExtent);
-    for (const auto& [index, brick] : mBrickEntities | std::views::enumerate) {
+    for (const auto &[index, brick] : mBrickEntities | std::views::enumerate) {
       registry.emplace<Aello::Physics::AABBCollider>(brick, brickHalfExtents);
       const auto brick_row = index / ceBrickCols;
       mBrickHits[index] = brick_row + 1;
+      mBricks[index]->setFrame(*mBrickPipeline, mBrickStateUVs[0]);
     }
 
     mPaddleX = ceWorldWidth * 0.5f;
     registry.get<Aello::Physics::Transform>(mPaddleEntity).position =
-      glm::vec3(mPaddleX, cePaddleY, 0.0f);
+        glm::vec3(mPaddleX, cePaddleY, 0.0f);
     if (mPaddle)
       mPaddle->setCenter(*mSpritePipeline, glm::vec2(mPaddleX, cePaddleY));
     resetBall();
@@ -254,11 +272,11 @@ private:
   }
 
   /// @brief Update the HUD text with current score, lives, and round-end state
-  void updateHudText(IRenderer* renderer = nullptr) {
+  void updateHudText(IRenderer *renderer = nullptr) {
     std::string text = std::format("Score: {}  Lives: {}", mScore, mLives);
     if (mRoundOver)
       text += mWon ? "  -  YOU WIN! Press Enter to restart"
-      : "  -  GAME OVER, press Enter";
+                   : "  -  GAME OVER, press Enter";
     if (renderer && mHud)
       mHud->setText(*renderer, text);
   }
@@ -275,25 +293,25 @@ public:
   /// @param audioSettings Read for sfxVolume on every sound effect - must
   ///                       outlive this layer
   BreakoutLayer(std::shared_ptr<IFontAsset> fontAsset, uint32_t windowWidth,
-                uint32_t windowHeight, ResourceManager& resourceManager,
-                AudioSystem& audioSystem, AudioSettings& audioSettings)
-    : mFontAsset(std::move(fontAsset)), mWindowWidth(windowWidth),
-    mWindowHeight(windowHeight), mAudioSystem(audioSystem),
-    mAudioSettings(audioSettings),
-    mBounceSfx(resourceManager.load<IAudioAsset>("audio/bounce.wav")),
-    mBreakSfx(resourceManager.load<IAudioAsset>("audio/break.wav")),
-    mLoseSfx(resourceManager.load<IAudioAsset>("audio/lose.wav")),
-    mWinSfx(resourceManager.load<IAudioAsset>("audio/win.wav")),
-    mSpriteAtlas(resourceManager.load<ITextureAtlasAsset>(
-      "atlases/sprite_atlas.xml")),
-    mSpriteMaterialAsset(
-        resourceManager.load<IMaterialAsset>("materials/sprite.xml")),
-    mBrickMaterialAsset(
-        resourceManager.load<IMaterialAsset>("materials/brick.xml")),
-    mBallTrailEmitterAsset(resourceManager.load<IParticleEmitterAsset>(
-      "particle_emitters/ball_trail.xml")),
-    mBrickBreakEmitterAsset(resourceManager.load<IParticleEmitterAsset>(
-      "particle_emitters/brick_break.xml")) {}
+                uint32_t windowHeight, ResourceManager &resourceManager,
+                AudioSystem &audioSystem, AudioSettings &audioSettings)
+      : mFontAsset(std::move(fontAsset)), mWindowWidth(windowWidth),
+        mWindowHeight(windowHeight), mAudioSystem(audioSystem),
+        mAudioSettings(audioSettings),
+        mBounceSfx(resourceManager.load<IAudioAsset>("audio/bounce.wav")),
+        mBreakSfx(resourceManager.load<IAudioAsset>("audio/break.wav")),
+        mLoseSfx(resourceManager.load<IAudioAsset>("audio/lose.wav")),
+        mWinSfx(resourceManager.load<IAudioAsset>("audio/win.wav")),
+        mSpriteAtlas(resourceManager.load<ITextureAtlasAsset>(
+            "atlases/sprite_atlas.xml")),
+        mSpriteMaterialAsset(
+            resourceManager.load<IMaterialAsset>("materials/sprite.xml")),
+        mBrickMaterialAsset(
+            resourceManager.load<IMaterialAsset>("materials/brick.xml")),
+        mBallTrailEmitterAsset(resourceManager.load<IParticleEmitterAsset>(
+            "particle_emitters/ball_trail.xml")),
+        mBrickBreakEmitterAsset(resourceManager.load<IParticleEmitterAsset>(
+            "particle_emitters/brick_break.xml")) {}
 
   void setPaused(bool paused) override {
     mPaused = paused;
@@ -307,7 +325,7 @@ public:
 
   void reset() override { resetRound(); }
 
-  void onAttach(IRenderer& renderer) override {
+  void onAttach(IRenderer &renderer) override {
     // Pipelines come from Materials now (see materials/sprite.xml,
     // materials/brick.xml) instead of hand-built PipelineDesc - the two
     // materials' distinct fragment shaders already keep their PipelineDesc
@@ -322,6 +340,10 @@ public:
     setCamera(mOrthoCamera);
 
     UVRect whiteUV = mSpriteAtlas->getRegion("white");
+    for (int state = 0; state < ceBrickRows; ++state) {
+      mBrickStateUVs[state] =
+          mSpriteAtlas->getRegion(std::format("brick.state.{}", state));
+    }
 
     mPaddle = std::make_unique<RSprite>(
         mSpritePipeline, glm::vec2(mPaddleX, cePaddleY), cePaddleSize,
@@ -344,12 +366,12 @@ public:
     auto particleFragmentShader = renderer.loadShader(
         IShader::Stage::Fragment, "shaders/particle_frag.spv");
     mParticlePipelineDesc = PipelineDesc{}
-      .withShader(particleVertexShader)
-      .withShader(particleFragmentShader)
-      .withBlendMode(BlendMode::Additive)
-      .withCullMode(CullMode::None)
-      .withDepthWrite(false)
-      .withInstanceAttributeCount(3);
+                                .withShader(particleVertexShader)
+                                .withShader(particleFragmentShader)
+                                .withBlendMode(BlendMode::Additive)
+                                .withCullMode(CullMode::None)
+                                .withDepthWrite(false)
+                                .withInstanceAttributeCount(3);
     mParticlePipeline = renderer.getPipeline(mParticlePipelineDesc);
     if (not mParticlePipeline)
       mParticlePipeline = renderer.createPipeline(mParticlePipelineDesc);
@@ -360,8 +382,8 @@ public:
     // dangling-descriptor Vulkan validation errors/device-lost hang before
     // this fix).
     mParticleTexture =
-      mBallTrailEmitterAsset->getData()->textureAsset->instantiate(
-          *mParticlePipeline, "diffuseTexture", ITexture::Filter::Linear);
+        mBallTrailEmitterAsset->getData()->textureAsset->instantiate(
+            *mParticlePipeline, "diffuseTexture", ITexture::Filter::Linear);
 
     mBallTrail = std::make_unique<RParticleEmitter>(
         mParticlePipelineDesc, glm::vec3(mPaddleX, cePaddleY + 1.0f, 0.0f),
@@ -412,17 +434,17 @@ public:
     mWorld.registry().emplace<RigidBody>(ceiling, staticBouncyBody());
 
     float totalBrickWidth =
-      ceBrickCols * ceBrickSize.x + (ceBrickCols - 1) * ceBrickGap;
+        ceBrickCols * ceBrickSize.x + (ceBrickCols - 1) * ceBrickGap;
     float startX =
-      (ceWorldWidth - totalBrickWidth) * 0.5f + ceBrickSize.x * 0.5f;
+        (ceWorldWidth - totalBrickWidth) * 0.5f + ceBrickSize.x * 0.5f;
     mBricks.reserve(ceBrickCols * ceBrickRows);
     mBrickEntities.reserve(ceBrickCols * ceBrickRows);
 
-      for(int row = 0; row < ceBrickRows; ++row) {
-        for (int col = 0; col < ceBrickCols; ++col) {
-          mBrickHits.push_back(row + 1);
-        }
+    for (int row = 0; row < ceBrickRows; ++row) {
+      for (int col = 0; col < ceBrickCols; ++col) {
+        mBrickHits.push_back(row + 1);
       }
+    }
 
     mBrickBaseColors.reserve(ceBrickCols * ceBrickRows);
     for (int row = 0; row < ceBrickRows; ++row) {
@@ -445,14 +467,14 @@ public:
         break; // Blue - treble
       }
       float y =
-        ceBrickTopY - static_cast<float>(row) * (ceBrickSize.y + ceBrickGap);
+          ceBrickTopY - static_cast<float>(row) * (ceBrickSize.y + ceBrickGap);
       for (int col = 0; col < ceBrickCols; ++col) {
         float x =
-          startX + static_cast<float>(col) * (ceBrickSize.x + ceBrickGap);
+            startX + static_cast<float>(col) * (ceBrickSize.x + ceBrickGap);
         mBrickBaseColors.push_back(rowColor);
         auto brick = std::make_unique<RSprite>(mBrickPipeline, glm::vec2(x, y),
                                                ceBrickSize, mSpriteAtlas,
-                                               whiteUV, rowColor);
+                                               mBrickStateUVs[0], rowColor);
         brick->onInit(renderer);
         brick->setRenderScale(*mBrickPipeline,
                               1.5f); // Extend rendering for glow
@@ -489,8 +511,8 @@ public:
       else
         return;
 
-      auto& registry = mWorld.registry();
-      auto& ballBody = registry.get<RigidBody>(mBallEntity);
+      auto &registry = mWorld.registry();
+      auto &ballBody = registry.get<RigidBody>(mBallEntity);
 
       if (other == mPaddleEntity) {
         float ballX = registry.get<Transform>(mBallEntity).position.x;
@@ -509,14 +531,13 @@ public:
         return;
       }
 
-      if (auto* tag = registry.tryGet<BrickTag>(other)) {
+      if (auto *tag = registry.tryGet<BrickTag>(other)) {
         std::size_t i = tag->index;
-        if(mBrickHits[i] > 0) {
+        if (mBrickHits[i] > 0) {
           mBrickHits[i] -= 1;
         }
 
-
-        if(mBrickHits[i] == 0) {
+        if (mBrickHits[i] == 0) {
           mScore += 10;
           mBallRotationSpeed = -mBallRotationSpeed;
           if (mFrameRenderer) {
@@ -529,6 +550,9 @@ public:
           mAudioSystem.play(*mBreakSfx, mAudioSettings.sfxVolume);
           return;
         }
+
+        int row = static_cast<int>(i / ceBrickCols);
+        mBricks[i]->setFrame(*mBrickPipeline, brickStateUV(row, mBrickHits[i]));
       }
 
       mBallRotationSpeed = -mBallRotationSpeed;
@@ -540,12 +564,12 @@ public:
 
   void onDetach() override {}
 
-  void onDestroy(IRenderer& renderer) override {
+  void onDestroy(IRenderer &renderer) override {
     if (mPaddle)
       mPaddle->onDestroy(renderer);
     if (mBall)
       mBall->onDestroy(renderer);
-    for (auto& brick : mBricks) {
+    for (auto &brick : mBricks) {
       if (brick)
         brick->onDestroy(renderer);
     }
@@ -556,7 +580,7 @@ public:
     mParticleBursts.destroyAll(renderer);
   }
 
-  void onRender(IRenderer& renderer) override {
+  void onRender(IRenderer &renderer) override {
     // Render paddle and ball with solid sprite shader
     mSpritePipeline->bind(renderer);
     pushCameraTo(*mSpritePipeline);
@@ -585,7 +609,7 @@ public:
     mHud->onRender(renderer);
   }
 
-  void onUpdate(float deltaTime, IRenderer& renderer) override {
+  void onUpdate(float deltaTime, IRenderer &renderer) override {
     if (mPaused)
       return;
     if (mRoundOver)
@@ -617,8 +641,8 @@ public:
       // Add per-brick variation based on position (simple hash)
       float variation = std::sin(static_cast<float>(col) * 0.7f +
                                  static_cast<float>(row) * 1.3f) *
-        0.5f +
-        0.5f;
+                            0.5f +
+                        0.5f;
       float brickPhase = variation * 0.4f + 0.8f; // Range: 0.8 to 1.2
 
       // Combine spectrum with variation for unique per-brick response
@@ -627,7 +651,7 @@ public:
       // Strongly emphasize bass response (row 0 gets 3x, row 4 gets 0.2x)
       float bassEmphasis = 3.0f - (static_cast<float>(row) /
                                    static_cast<float>(ceBrickRows - 1)) *
-        2.8f;
+                                      2.8f;
       glowIntensity *= bassEmphasis;
 
       mBricks[i]->setGlowIntensity(*mBrickPipeline, glowIntensity);
@@ -638,8 +662,8 @@ public:
     mBall->setRotation(*mSpritePipeline, mBallRotation);
 
     mPaddleX +=
-      (static_cast<float>(mRightHeld) - static_cast<float>(mLeftHeld)) *
-      cePaddleSpeed * deltaTime;
+        (static_cast<float>(mRightHeld) - static_cast<float>(mLeftHeld)) *
+        cePaddleSpeed * deltaTime;
     float paddleHalf = cePaddleSize.x * 0.5f;
     mPaddleX = glm::clamp(mPaddleX, paddleHalf, ceWorldWidth - paddleHalf);
     mPaddle->setCenter(*mSpritePipeline, glm::vec2(mPaddleX, cePaddleY));
@@ -650,7 +674,7 @@ public:
     // calls detect() internally, which must see this frame's position, not
     // last frame's (stale-by-one-frame collision otherwise).
     mWorld.registry().get<Transform>(mPaddleEntity).position =
-      glm::vec3(mPaddleX, cePaddleY, 0.0f);
+        glm::vec3(mPaddleX, cePaddleY, 0.0f);
 
     // Steps integration/collision detection/resolution, then fires
     // mOnCollision (set in onAttach()) once per resolved pair - paddle
@@ -666,7 +690,7 @@ public:
     // writes straight into this same Transform, and there's no need for this
     // local to observe that write.
     glm::vec3 ballPosition =
-      mWorld.registry().get<Transform>(mBallEntity).position;
+        mWorld.registry().get<Transform>(mBallEntity).position;
     mBall->setCenter(*mSpritePipeline,
                      glm::vec2(ballPosition.x, ballPosition.y));
 
@@ -705,7 +729,7 @@ public:
     updateHudText(&renderer);
   }
 
-  bool onKeyboard(const KeyboardEvent& event) override {
+  bool onKeyboard(const KeyboardEvent &event) override {
     int key = event.getKey();
     int action = event.getAction();
 

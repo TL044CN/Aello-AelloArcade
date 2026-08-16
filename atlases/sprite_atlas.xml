@@ -34,6 +34,15 @@
             <Line id="player.walk.right" row="3" startCol="0" frameCount="3" frameDuration="0.11" loop="true"/>
         </Grid>
     </Image>
+    <Image path="textures/BreakoutBrick.png">
+        <Grid tileWidth="32" tileHeight="32">
+            <Tile id="brick.state.0" col="0" row="0"/>
+            <Tile id="brick.state.1" col="1" row="0"/>
+            <Tile id="brick.state.2" col="2" row="0"/>
+            <Tile id="brick.state.3" col="3" row="0"/>
+            <Tile id="brick.state.4" col="4" row="0"/>
+        </Grid>
+    </Image>
     <Image path="textures/guard.png" id="guard"/>
     <Image path="textures/merchant.png" id="merchant"/>
     <Image path="textures/obstacle_tile.png" id="obstacle"/>
