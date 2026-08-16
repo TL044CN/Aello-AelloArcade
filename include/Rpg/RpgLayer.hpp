@@ -66,7 +66,7 @@ namespace Aello {
 ///          built physics-agnostic from the start, and PhysicsWorld is just
 ///          one consumer that layers physics-specific components on top of
 ///          it. Only the player's RENDERED position/pose lags behind for
-///          kMoveDuration (see tryMove()/onUpdate()) - a purely cosmetic
+///          ceMoveDuration (see tryMove()/onUpdate()) - a purely cosmetic
 ///          slide-and-walk-cycle layered on top of instant logical movement,
 ///          same "logic ticks independent of render" convention Breakout/
 ///          Snake already use.
@@ -86,19 +86,19 @@ namespace Aello {
 ///          shadow, no normal map).
 class RpgLayer : public IPausableLayer {
 private:
-  static constexpr int kGridCols = 16;
-  static constexpr int kGridRows = 12;
-  static constexpr float kCellSize = 1.0f;
-  static constexpr glm::ivec2 kPlayerStartCell{3, 3};
+  static constexpr int ceGridCols = 16;
+  static constexpr int ceGridRows = 12;
+  static constexpr float ceCellSize = 1.0f;
+  static constexpr glm::ivec2 cePlayerStartCell{3, 3};
 
   /// @brief The camera's visible window, in cells - smaller than
-  ///        kGridCols/kGridRows on purpose so the map no longer fits on
+  ///        ceGridCols/ceGridRows on purpose so the map no longer fits on
   ///        screen all at once and updateCamera() actually has something to
   ///        scroll; previously the camera's ortho bounds were set to the
   ///        full world size, so every cell was always visible and nothing
   ///        ever moved.
-  static constexpr int kViewportCols = 10;
-  static constexpr int kViewportRows = 8;
+  static constexpr int ceViewportCols = 10;
+  static constexpr int ceViewportRows = 8;
 
   /// @brief World-space height (Z, "up" toward the camera - see
   ///        mOrthoCamera's own lookAt() call below) every point light sits
@@ -106,7 +106,7 @@ private:
   ///        ground/casters, not level with them (Z=0, where lights sat
   ///        before this feature existed, is geometrically degenerate for
   ///        casting a shadow). Deliberately well above every shadow-caster
-  ///        box's tallest point (kActorCasterHeight/kCrateCasterHeight), not
+  ///        box's tallest point (ceActorCasterHeight/ceCrateCasterHeight), not
   ///        just barely - a light only modestly higher than the floor it's
   ///        illuminating (originally 1.2) sends most of its rays out at a
   ///        near-grazing angle, i.e. very close to the cube shadow map's own
@@ -115,18 +115,18 @@ private:
   ///        straight-edged light/dark polygon slicing across the floor
   ///        (confirmed by the user's own screenshot). A steeper angle keeps
   ///        most illuminated ground well inside a face's interior instead.
-  static constexpr float kLightHeight = 3.0f * kCellSize;
+  static constexpr float ceLightHeight = 3.0f * ceCellSize;
 
   /// @brief Footprint/height of the player's and each NPC's invisible
   ///        shadow-caster box (see RShadowCasterBox) - independent of their
   ///        visible RSprite's own size, which stays exactly as before.
-  static constexpr glm::vec2 kActorCasterFootprint{0.5f * kCellSize,
-                                                   0.5f * kCellSize};
-  static constexpr float kActorCasterHeight = 0.8f * kCellSize;
+  static constexpr glm::vec2 ceActorCasterFootprint{0.5f * ceCellSize,
+                                                   0.5f * ceCellSize};
+  static constexpr float ceActorCasterHeight = 0.8f * ceCellSize;
   /// @brief Footprint/height of each crate obstacle's shadow-caster box
-  static constexpr glm::vec2 kCrateCasterFootprint{0.75f * kCellSize,
-                                                   0.75f * kCellSize};
-  static constexpr float kCrateCasterHeight = 0.6f * kCellSize;
+  static constexpr glm::vec2 ceCrateCasterFootprint{0.75f * ceCellSize,
+                                                   0.75f * ceCellSize};
+  static constexpr float ceCrateCasterHeight = 0.6f * ceCellSize;
 
   /// @brief Which way the player is currently facing - drives both the
   ///        walk-cycle Line played (see mWalkAnimations) and the idle pose
@@ -139,7 +139,7 @@ private:
   // (confirmed by reading Application::run()'s main loop), so there's no
   // decoupled-update explanation, just too little wall-clock time to
   // perceive.
-  static constexpr float kMoveDuration = 0.32f; ///< Seconds per cell slide
+  static constexpr float ceMoveDuration = 0.32f; ///< Seconds per cell slide
   // No equivalent kWalkFrameDuration constant - per-frame timing/looping
   // come from mWalkAnimations[i].frameDuration/.loop (the atlas-declared
   // Line's own values, see atlases/sprite_atlas.xml), matching the
@@ -221,8 +221,8 @@ private:
   ///        declared slot" convention (sprite_lit_frag.hlsl/floor_lit_frag.hlsl
   ///        unconditionally declare PointShadowMap0..3, so every pipeline
   ///        sampling them needs all 4 bound regardless).
-  std::array<std::shared_ptr<IRenderTarget>, kMaxPointLights> mPointShadowMaps;
-  std::array<std::shared_ptr<IPipeline>, kMaxPointLights>
+  std::array<std::shared_ptr<IRenderTarget>, ceMaxPointLights> mPointShadowMaps;
+  std::array<std::shared_ptr<IPipeline>, ceMaxPointLights>
       mPointShadowCastPipelines;
 
   std::vector<std::unique_ptr<RSprite>> mFloorSprites;
@@ -266,7 +266,7 @@ private:
   ///        no teardown-hook benefit). GridPosition (the logical/authoritative
   ///        cell obstacle/interaction checks read) updates instantly at
   ///        tryMove() time, same as before this feature - only the rendered
-  ///        position lags behind for kMoveDuration, matching Breakout/Snake's
+  ///        position lags behind for ceMoveDuration, matching Breakout/Snake's
   ///        existing logic-ticks-independent-of-render convention.
   bool mIsMoving = false;
   glm::vec2 mMoveFrom{0.0f};
@@ -298,13 +298,13 @@ private:
   bool mPaused = false;
 
   glm::vec2 cellCenter(const glm::ivec2 &cell) const {
-    return glm::vec2((static_cast<float>(cell.x) + 0.5f) * kCellSize,
-                     (static_cast<float>(cell.y) + 0.5f) * kCellSize);
+    return glm::vec2((static_cast<float>(cell.x) + 0.5f) * ceCellSize,
+                     (static_cast<float>(cell.y) + 0.5f) * ceCellSize);
   }
 
   bool isBorder(const glm::ivec2 &cell) const {
-    return cell.x <= 0 || cell.x >= kGridCols - 1 || cell.y <= 0 ||
-           cell.y >= kGridRows - 1;
+    return cell.x <= 0 || cell.x >= ceGridCols - 1 || cell.y <= 0 ||
+           cell.y >= ceGridRows - 1;
   }
 
   bool isObstacle(const glm::ivec2 &cell) const {
@@ -327,10 +327,10 @@ private:
   ///        ICamera::lookAt()/OrthographicCamera::recomputeProjection()), so
   ///        the max row is north, not row 0.
   std::string wallRegionFor(const glm::ivec2 &cell) const {
-    bool isNorth = cell.y == kGridRows - 1;
+    bool isNorth = cell.y == ceGridRows - 1;
     bool isSouth = cell.y == 0;
     bool isWest = cell.x == 0;
-    bool isEast = cell.x == kGridCols - 1;
+    bool isEast = cell.x == ceGridCols - 1;
 
     std::string region = "cobble.wall.";
     if (isNorth)
@@ -421,26 +421,26 @@ private:
                                  walk.frameDuration, walk.loop);
   }
 
-  /// @brief Recenters mOrthoCamera's ortho bounds (a kViewportCols x
-  ///        kViewportRows window, in world units) on `focus`, clamped so the
+  /// @brief Recenters mOrthoCamera's ortho bounds (a ceViewportCols x
+  ///        ceViewportRows window, in world units) on `focus`, clamped so the
   ///        view never scrolls past the map edge - i.e. it only pans while
   ///        the player is farther than half a viewport from the nearest
-  ///        border, then holds there instead of showing beyond kGridCols/
-  ///        kGridRows. Called every onUpdate() with the player sprite's live
+  ///        border, then holds there instead of showing beyond ceGridCols/
+  ///        ceGridRows. Called every onUpdate() with the player sprite's live
   ///        (possibly mid-slide) center, so the camera pans smoothly in step
   ///        with the walk animation rather than snapping per cell.
   void updateCamera(const glm::vec2 &focus) {
-    float worldWidth = kGridCols * kCellSize;
-    float worldHeight = kGridRows * kCellSize;
-    float halfViewportW = (kViewportCols * kCellSize) * 0.5f;
-    float halfViewportH = (kViewportRows * kCellSize) * 0.5f;
+    float worldWidth = ceGridCols * ceCellSize;
+    float worldHeight = ceGridRows * ceCellSize;
+    float halfViewportW = (ceViewportCols * ceCellSize) * 0.5f;
+    float halfViewportH = (ceViewportRows * ceCellSize) * 0.5f;
 
     float centerX =
-        worldWidth > kViewportCols * kCellSize
+        worldWidth > ceViewportCols * ceCellSize
             ? glm::clamp(focus.x, halfViewportW, worldWidth - halfViewportW)
             : worldWidth * 0.5f;
     float centerY =
-        worldHeight > kViewportRows * kCellSize
+        worldHeight > ceViewportRows * ceCellSize
             ? glm::clamp(focus.y, halfViewportH, worldHeight - halfViewportH)
             : worldHeight * 0.5f;
 
@@ -497,23 +497,23 @@ public:
   ///        currently active)
   void reset() override {
     if (not mPlayerEntity.isNull())
-      mRegistry.get<GridPosition>(mPlayerEntity).cell = kPlayerStartCell;
+      mRegistry.get<GridPosition>(mPlayerEntity).cell = cePlayerStartCell;
     mFacing = Facing::Down;
     mIsMoving = false;
     if (mPlayerSprite && mSpritePipeline) {
-      mPlayerSprite->setCenter(*mSpritePipeline, cellCenter(kPlayerStartCell));
+      mPlayerSprite->setCenter(*mSpritePipeline, cellCenter(cePlayerStartCell));
       mPlayerSprite->setFrame(
           *mSpritePipeline,
           mWalkAnimations[static_cast<size_t>(mFacing)].frames[0]);
     }
     if (mOrthoCamera)
-      updateCamera(cellCenter(kPlayerStartCell));
+      updateCamera(cellCenter(cePlayerStartCell));
     LightSet *lights = getLights();
     if (lights && not lights->points.empty())
       lights->points[0].position =
-          glm::vec3(cellCenter(kPlayerStartCell), kLightHeight);
+          glm::vec3(cellCenter(cePlayerStartCell), ceLightHeight);
     if (mPlayerShadowCaster)
-      mPlayerShadowCaster->setCenter(cellCenter(kPlayerStartCell));
+      mPlayerShadowCaster->setCenter(cellCenter(cePlayerStartCell));
     mInteractionMessage.clear();
   }
 
@@ -540,11 +540,11 @@ public:
     // pattern AelloTest's LitObjectLayer::onAttach() already uses.
     auto assertSameRegion = [](const UVRect &a, const UVRect &b,
                                const char *key) {
-      constexpr float kEpsilon = 1e-6f;
-      bool same = std::abs(a.offset.x - b.offset.x) < kEpsilon &&
-                  std::abs(a.offset.y - b.offset.y) < kEpsilon &&
-                  std::abs(a.scale.x - b.scale.x) < kEpsilon &&
-                  std::abs(a.scale.y - b.scale.y) < kEpsilon;
+      constexpr float ceEpsilon = 1e-6f;
+      bool same = std::abs(a.offset.x - b.offset.x) < ceEpsilon &&
+                  std::abs(a.offset.y - b.offset.y) < ceEpsilon &&
+                  std::abs(a.scale.x - b.scale.x) < ceEpsilon &&
+                  std::abs(a.scale.y - b.scale.y) < ceEpsilon;
       if (not same) {
         throw Exceptions::AssetException(
             "Atlas region mismatch for '" + std::string(key) +
@@ -560,24 +560,24 @@ public:
                      mFloorNormalAtlas->getRegion("cobble.wall"),
                      "cobble.wall");
 
-    // Bounds are a kViewportCols x kViewportRows window, not the full
-    // kGridCols x kGridRows map - updateCamera() below (and every onUpdate())
+    // Bounds are a ceViewportCols x ceViewportRows window, not the full
+    // ceGridCols x ceGridRows map - updateCamera() below (and every onUpdate())
     // recenters it on the player, so the map only fully fits on screen if
     // it's smaller than the viewport.
-    float viewportWidth = kViewportCols * kCellSize;
-    float viewportHeight = kViewportRows * kCellSize;
+    float viewportWidth = ceViewportCols * ceCellSize;
+    float viewportHeight = ceViewportRows * ceCellSize;
     mOrthoCamera = std::make_shared<OrthographicCamera>(
         0.0f, viewportWidth, 0.0f, viewportHeight, 0.1f, 10.0f);
     mOrthoCamera->lookAt(glm::vec3(0.0f, 0.0f, 1.0f),
                          glm::vec3(0.0f, 0.0f, 0.0f));
     setCamera(mOrthoCamera);
-    updateCamera(cellCenter(kPlayerStartCell));
+    updateCamera(cellCenter(cePlayerStartCell));
 
     // Lights: a warm "torch" that follows the player (position kept live in
     // onUpdate()) plus two fixed room lights, positioned to match the
     // Guard/Merchant cells addNpc() places below - deliberately not derived
     // from those calls (this runs first), just kept in sync by eye. All 3
-    // sit at kLightHeight (real height above the ground, needed for real
+    // sit at ceLightHeight (real height above the ground, needed for real
     // shadow casting - see its own doc comment) and cast real shadows
     // (castsShadow = true - matches the engine's own convention of not
     // special-casing static vs. dynamic lights). Ambient is a flat constant
@@ -586,28 +586,28 @@ public:
     // lights are used here.
     auto lights = std::make_shared<LightSet>();
     PointLight torch;
-    torch.position = glm::vec3(cellCenter(kPlayerStartCell), kLightHeight);
+    torch.position = glm::vec3(cellCenter(cePlayerStartCell), ceLightHeight);
     torch.color = glm::vec3(1.0f, 0.85f, 0.55f);
     torch.intensity = 1.8f;
-    torch.range = 5.5f * kCellSize;
+    torch.range = 5.5f * ceCellSize;
     torch.castsShadow = true;
     lights->points.push_back(torch);
 
     PointLight merchantTorch;
     merchantTorch.position =
-        glm::vec3(cellCenter(glm::ivec2(4, 9)), kLightHeight);
+        glm::vec3(cellCenter(glm::ivec2(4, 9)), ceLightHeight);
     merchantTorch.color = glm::vec3(1.0f, 0.75f, 0.4f);
     merchantTorch.intensity = 1.1f;
-    merchantTorch.range = 4.5f * kCellSize;
+    merchantTorch.range = 4.5f * ceCellSize;
     merchantTorch.castsShadow = true;
     lights->points.push_back(merchantTorch);
 
     PointLight guardTorch;
     guardTorch.position =
-        glm::vec3(cellCenter(glm::ivec2(12, 8)), kLightHeight);
+        glm::vec3(cellCenter(glm::ivec2(12, 8)), ceLightHeight);
     guardTorch.color = glm::vec3(1.0f, 0.75f, 0.4f);
     guardTorch.intensity = 1.1f;
-    guardTorch.range = 4.5f * kCellSize;
+    guardTorch.range = 4.5f * ceCellSize;
     guardTorch.castsShadow = true;
     lights->points.push_back(guardTorch);
 
@@ -625,7 +625,7 @@ public:
     auto pointShadowCastDesc = Aello::PipelineDesc{}
                                    .withShader(pointShadowCastVertexShader)
                                    .withShader(pointShadowCastFragmentShader);
-    for (size_t i = 0; i < kMaxPointLights; ++i) {
+    for (size_t i = 0; i < ceMaxPointLights; ++i) {
       mPointShadowMaps[i] = renderer.createPointShadowMap();
       mPointShadowCastPipelines[i] = renderer.createOffscreenPipeline(
           pointShadowCastDesc, *mPointShadowMaps[i]);
@@ -643,11 +643,11 @@ public:
     // same "cobble.floor" atlas region - a real tiled floor, not one
     // quad stretched over the whole map.
     UVRect floorUV = mFloorAtlas->getRegion("cobble.floor");
-    for (int row = 0; row < kGridRows; ++row) {
-      for (int col = 0; col < kGridCols; ++col) {
+    for (int row = 0; row < ceGridRows; ++row) {
+      for (int col = 0; col < ceGridCols; ++col) {
         auto tile = std::make_unique<RSprite>(
             mFloorPipeline, cellCenter(glm::ivec2(col, row)),
-            glm::vec2(kCellSize), mFloorAtlas, floorUV);
+            glm::vec2(ceCellSize), mFloorAtlas, floorUV);
         tile->onInit(renderer);
         mFloorSprites.push_back(std::move(tile));
       }
@@ -657,13 +657,13 @@ public:
     // quads - fixes the same stretching problem the floor had. Each side
     // samples its own region (see wallRegionFor()) rather than one uniform
     // wall tile everywhere, so the border reads as distinct side pieces.
-    for (int row = 0; row < kGridRows; ++row) {
-      for (int col = 0; col < kGridCols; ++col) {
+    for (int row = 0; row < ceGridRows; ++row) {
+      for (int col = 0; col < ceGridCols; ++col) {
         glm::ivec2 cell(col, row);
         if (not isBorder(cell))
           continue;
         auto wall = std::make_unique<RSprite>(
-            mFloorPipeline, cellCenter(cell), glm::vec2(kCellSize), mFloorAtlas,
+            mFloorPipeline, cellCenter(cell), glm::vec2(ceCellSize), mFloorAtlas,
             mFloorAtlas->getRegion(wallRegionFor(cell)));
         wall->onInit(renderer);
         mBorderWalls.push_back(std::move(wall));
@@ -681,22 +681,22 @@ public:
         {{6, 8}, {}},
         {{9, 4}, {}},
     };
-    // kChasmLayout's own row 0 is the pit's north (screen-top) row, but world
+    // ceChasmLayout's own row 0 is the pit's north (screen-top) row, but world
     // Y increases toward the screen's top too (see wallRegionFor()'s own
     // comment) - so row 0 maps to the HIGHEST world row, not the lowest.
-    // kChasmOrigin is the pit's south-west (lowest-row, lowest-col) cell.
-    static constexpr glm::ivec2 kChasmOrigin{2, 5};
-    static constexpr std::string_view kChasmLayout[3][3] = {
+    // ceChasmOrigin is the pit's south-west (lowest-row, lowest-col) cell.
+    static constexpr glm::ivec2 ceChasmOrigin{2, 5};
+    static constexpr std::string_view ceChasmLayout[3][3] = {
         {"obstacle.chasm.nw", "obstacle.chasm.n", "obstacle.chasm.ne"},
         {"obstacle.chasm.w", "blank", "obstacle.chasm.e"},
         {"obstacle.chasm.sw", "obstacle.chasm.s", "obstacle.chasm.se"},
     };
     for (int localRow = 0; localRow < 3; ++localRow) {
       for (int localCol = 0; localCol < 3; ++localCol) {
-        glm::ivec2 cell = kChasmOrigin + glm::ivec2(localCol, 2 - localRow);
-        if (kChasmLayout[localRow][localCol] == "blank")
+        glm::ivec2 cell = ceChasmOrigin + glm::ivec2(localCol, 2 - localRow);
+        if (ceChasmLayout[localRow][localCol] == "blank")
           continue;
-        mObstacleCells.push_back({cell, kChasmLayout[localRow][localCol]});
+        mObstacleCells.push_back({cell, ceChasmLayout[localRow][localCol]});
       }
     }
 
@@ -704,7 +704,7 @@ public:
       if (obstacle.chasmRegion.empty()) {
         auto crate = std::make_unique<RSprite>(
             mSpritePipeline, cellCenter(obstacle.cell),
-            glm::vec2(kCellSize * 0.9f), mSpriteAtlas, obstacleUV);
+            glm::vec2(ceCellSize * 0.9f), mSpriteAtlas, obstacleUV);
         crate->onInit(renderer);
         mObstacleSprites.push_back(std::move(crate));
 
@@ -712,7 +712,7 @@ public:
         // the ground, which cast nothing) - gets a real shadow-caster box.
         auto caster = std::make_unique<RShadowCasterBox>(
             mPointShadowCastPipelines[0], cellCenter(obstacle.cell),
-            kCrateCasterFootprint, kCrateCasterHeight);
+            ceCrateCasterFootprint, ceCrateCasterHeight);
         caster->onInit(renderer);
         mObstacleShadowCasters.push_back(std::move(caster));
         continue;
@@ -723,13 +723,13 @@ public:
       // quad drawn first stands in for the void the hole opens onto,
       // instead of letting the floor tile underneath show through it.
       auto voidBacking = std::make_unique<RSprite>(
-          mSpritePipeline, cellCenter(obstacle.cell), glm::vec2(kCellSize),
+          mSpritePipeline, cellCenter(obstacle.cell), glm::vec2(ceCellSize),
           mSpriteAtlas, mSpriteAtlas->getRegion("white"), glm::vec3(0.0f));
       voidBacking->onInit(renderer);
       mObstacleSprites.push_back(std::move(voidBacking));
 
       auto corner = std::make_unique<RSprite>(
-          mSpritePipeline, cellCenter(obstacle.cell), glm::vec2(kCellSize),
+          mSpritePipeline, cellCenter(obstacle.cell), glm::vec2(ceCellSize),
           mSpriteAtlas, mSpriteAtlas->getRegion(obstacle.chasmRegion));
       corner->onInit(renderer);
       mObstacleSprites.push_back(std::move(corner));
@@ -748,17 +748,17 @@ public:
     using namespace Aello::Physics;
 
     mPlayerEntity = mRegistry.create();
-    mRegistry.emplace<GridPosition>(mPlayerEntity, kPlayerStartCell);
+    mRegistry.emplace<GridPosition>(mPlayerEntity, cePlayerStartCell);
     mRegistry.emplace<Actor>(mPlayerEntity, "Player");
     mPlayerSprite = std::make_unique<RSprite>(
-        mSpritePipeline, cellCenter(kPlayerStartCell),
-        glm::vec2(kCellSize * 0.7f), mSpriteAtlas,
+        mSpritePipeline, cellCenter(cePlayerStartCell),
+        glm::vec2(ceCellSize * 0.7f), mSpriteAtlas,
         mWalkAnimations[static_cast<size_t>(mFacing)].frames[0]);
     mPlayerSprite->onInit(renderer);
     mRegistry.emplace<SpriteRef>(mPlayerEntity, SpriteRef{mPlayerSprite.get()});
     mPlayerShadowCaster = std::make_unique<RShadowCasterBox>(
-        mPointShadowCastPipelines[0], cellCenter(kPlayerStartCell),
-        kActorCasterFootprint, kActorCasterHeight);
+        mPointShadowCastPipelines[0], cellCenter(cePlayerStartCell),
+        ceActorCasterFootprint, ceActorCasterHeight);
     mPlayerShadowCaster->onInit(renderer);
 
     auto addNpc = [&](const glm::ivec2 &cell, const std::string &name,
@@ -767,7 +767,7 @@ public:
       mRegistry.emplace<GridPosition>(npc, cell);
       mRegistry.emplace<Actor>(npc, name);
       auto sprite = std::make_unique<RSprite>(
-          mSpritePipeline, cellCenter(cell), glm::vec2(kCellSize * 0.8f),
+          mSpritePipeline, cellCenter(cell), glm::vec2(ceCellSize * 0.8f),
           mSpriteAtlas, mSpriteAtlas->getRegion(atlasRegion));
       sprite->onInit(renderer);
       mRegistry.emplace<SpriteRef>(npc, SpriteRef{sprite.get()});
@@ -775,8 +775,8 @@ public:
       mNpcEntities.push_back(npc);
 
       auto caster = std::make_unique<RShadowCasterBox>(
-          mPointShadowCastPipelines[0], cellCenter(cell), kActorCasterFootprint,
-          kActorCasterHeight);
+          mPointShadowCastPipelines[0], cellCenter(cell), ceActorCasterFootprint,
+          ceActorCasterHeight);
       caster->onInit(renderer);
       mNpcShadowCasters.push_back(std::move(caster));
       return npc;
@@ -839,9 +839,9 @@ public:
     if (not lights)
       return;
 
-    size_t pointCount = lights->points.size() < kMaxPointLights
+    size_t pointCount = lights->points.size() < ceMaxPointLights
                             ? lights->points.size()
-                            : kMaxPointLights;
+                            : ceMaxPointLights;
     for (size_t i = 0; i < pointCount; ++i) {
       const PointLight &light = lights->points[i];
       if (not light.castsShadow)
@@ -851,7 +851,7 @@ public:
       // to (light index 0 = the player's own torch; 1 = the Merchant's own
       // room light, addNpc()'s 2nd call, mNpcShadowCasters index 1; 2 = the
       // Guard's, addNpc()'s 1st call, index 0 - see onAttach()) - a caster
-      // sitting right at its own light's base has only kLightHeight minus
+      // sitting right at its own light's base has only ceLightHeight minus
       // its own height (0.4 units) of vertical clearance, so nearly every
       // ray from that light to the surrounding floor grazes across the top
       // of that SAME box and gets incorrectly self-occluded, producing a
@@ -918,10 +918,10 @@ public:
 
     if (mIsMoving) {
       mMoveElapsed += deltaTime;
-      if (mMoveElapsed < kMoveDuration) {
+      if (mMoveElapsed < ceMoveDuration) {
         mPlayerSprite->setCenter(
             *mSpritePipeline,
-            glm::mix(mMoveFrom, mMoveTo, mMoveElapsed / kMoveDuration));
+            glm::mix(mMoveFrom, mMoveTo, mMoveElapsed / ceMoveDuration));
       } else {
         mPlayerSprite->setCenter(*mSpritePipeline, mMoveTo);
         mIsMoving = false;
@@ -936,12 +936,12 @@ public:
     updateCamera(mPlayerSprite->getCenter());
 
     // The torch (points[0], see onAttach()) follows the player every frame,
-    // X/Y only - Z stays fixed at kLightHeight. The two room lights
+    // X/Y only - Z stays fixed at ceLightHeight. The two room lights
     // (points[1]/[2]) stay fixed where they were placed.
     LightSet *lights = getLights();
     if (lights && not lights->points.empty())
       lights->points[0].position =
-          glm::vec3(mPlayerSprite->getCenter(), kLightHeight);
+          glm::vec3(mPlayerSprite->getCenter(), ceLightHeight);
 
     mPlayerShadowCaster->setCenter(mPlayerSprite->getCenter());
 

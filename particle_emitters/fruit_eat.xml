@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Snake fruit-eat burst - a small golden sparkle "pop" spawned via
-  ParticleBurstPool::spawn() from SnakeLayer::step() whenever the snake's head
-  reaches the food cell (see BreakoutLayer.hpp's brick_break_*.xml siblings
-  for the same instant-burst-via-high-EmissionRate technique). Not tinted to
-  match the fruit sprite's own red - a bright reward sparkle reads better than
-  a same-hue blend the player can barely see against the red apple it's
-  celebrating.
+  Snake fruit-eat burst - color-neutral by design (Start/End are pure white
+  fading dim/transparent). The actual hue comes from a runtime colorTint (see
+  RParticleEmitter's own constructor doc comment), passed in by
+  SnakeLayer::step() as a bright gold - a reward sparkle reads better than a
+  same-hue blend the player can barely see against the red apple it's
+  celebrating, so it's deliberately NOT tinted to match the fruit sprite's own
+  color. Spawned via ParticleBurstPool::spawn() whenever the snake's head
+  reaches the food cell (see BreakoutLayer.hpp's brick_break.xml for the same
+  instant-burst-via-high-EmissionRate technique).
 -->
 <ParticleEmitter>
     <EmissionRate>500.0</EmissionRate>
@@ -27,8 +29,8 @@
     <Size start="0.2" end="0.02"/>
 
     <Color>
-        <Start r="1.0" g="0.95" b="0.5" a="1.0"/>
-        <End r="1.0" g="0.4" b="0.1" a="0.0"/>
+        <Start r="1.0" g="1.0" b="1.0" a="1.0"/>
+        <End r="0.4" g="0.4" b="0.4" a="0.0"/>
     </Color>
 
     <Texture>textures/particle_spark.png</Texture>

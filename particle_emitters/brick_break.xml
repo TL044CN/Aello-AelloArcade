@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Breakout block-break burst, row 0's color (see BreakoutLayer.hpp's
-  rowColor switch, glm::vec3(0.95f, 0.2f, 0.2f)) - one of 5 identically-shaped
-  siblings (brick_break_{red,orange,yellow,green,blue}.xml), differing only in
-  Color, so a broken brick's particles glow in that brick's own row color.
+  Breakout block-break burst - color-neutral by design (Start/End are pure
+  white fading dim/transparent). The actual hue comes from a runtime
+  colorTint (see RParticleEmitter's own constructor doc comment and
+  ParticleBurstPool::spawn()'s colorTint parameter), passed in by
+  BreakoutLayer as that broken brick's own row color - so ONE asset covers
+  every brick color instead of a near-duplicate file per color (this used to
+  be 5 siblings: brick_break_{red,orange,yellow,green,blue}.xml).
+
   EmissionRate is deliberately very high relative to MaxParticles - see
   ParticleBurstPool's own doc comment on why that's what turns this
   continuous-emission asset into an effectively-instant "burst" - spawned via
@@ -29,8 +33,8 @@
     <Size start="0.24" end="0.02"/>
 
     <Color>
-        <Start r="1.0" g="0.35" b="0.3" a="1.0"/>
-        <End r="0.6" g="0.1" b="0.1" a="0.0"/>
+        <Start r="1.0" g="1.0" b="1.0" a="1.0"/>
+        <End r="0.4" g="0.4" b="0.4" a="0.0"/>
     </Color>
 
     <Texture>textures/particle_spark.png</Texture>

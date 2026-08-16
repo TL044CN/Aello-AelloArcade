@@ -13,11 +13,9 @@
 namespace Aello {
 
 /// @brief Shared volume levels, mutated by SettingsWindow's SFX/Music sliders
-/// and
-///        read from wherever audio is actually played
+///        and read from wherever audio is actually played
 /// @details SFX has no persistent per-call handle (Aello::AudioSystem::play()
-/// is
-///          fire-and-forget), so there's nothing to live-adjust once a sound
+///          is fire-and-forget), so there's nothing to live-adjust once a sound
 ///          effect has started - sfxVolume is instead read fresh at the moment
 ///          each game layer calls play(), so a slider change takes effect on
 ///          the very next sound effect. musicVolume works differently (see

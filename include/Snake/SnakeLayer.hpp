@@ -25,6 +25,7 @@
 #include <Aello/Resource/IFontAsset.hpp>
 #include <Aello/Resource/IMaterialAsset.hpp>
 #include <Aello/Resource/IParticleEmitterAsset.hpp>
+#include <Aello/Resource/ITextureAsset.hpp>
 #include <Aello/Resource/ITextureAtlasAsset.hpp>
 #include <Aello/Resource/ResourceManager.hpp>
 
@@ -44,11 +45,15 @@ namespace Aello {
 ///        restart on Enter
 class SnakeLayer : public IPausableLayer {
 private:
-  static constexpr int kGridCols = 20;
-  static constexpr int kGridRows = 15;
-  static constexpr float kCellSize = 1.0f;
-  static constexpr float kTickInterval = 0.15f;
-  static constexpr size_t kMaxSnakeLength = 64;
+  static constexpr int ceGridCols = 20;
+  static constexpr int ceGridRows = 15;
+  static constexpr float ceCellSize = 1.0f;
+  static constexpr float ceTickInterval = 0.15f;
+  static constexpr size_t ceMaxSnakeLength = 64;
+  /// @brief Fruit-eat burst tint - see step()'s own mParticleBursts.spawn()
+  ///        call and particle_emitters/fruit_eat.xml's own doc comment on why
+  ///        this is a bright gold rather than the fruit sprite's own red.
+  static constexpr glm::vec3 ceFruitEatColor{1.0f, 0.95f, 0.5f};
 
   std::shared_ptr<IFontAsset> mFontAsset;
   uint32_t mWindowWidth;
@@ -85,6 +90,15 @@ private:
   ///        identically-reasoned mParticlePipelineDesc doc comment.
   PipelineDesc mParticlePipelineDesc;
   std::shared_ptr<IPipeline> mParticlePipeline;
+  /// @brief The ONE texture every burst in this layer draws with, bound ONCE
+  ///        into mParticlePipeline's single "diffuseTexture" descriptor slot
+  ///        and owned here for the whole layer's lifetime - see
+  ///        BreakoutLayer's own identically-reasoned mParticleTexture doc
+  ///        comment (every burst is initialized via
+  ///        RParticleEmitter::onInitSharedTexture() instead of onInit(), so
+  ///        none of them ever independently create or destroy a texture
+  ///        bound to this shared slot).
+  std::unique_ptr<ITexture> mParticleTexture;
   ParticleBurstPool mParticleBursts;
 
   std::shared_ptr<OrthographicCamera> mOrthoCamera;
@@ -113,8 +127,8 @@ private:
   std::mt19937 mRng{std::random_device{}()};
 
   glm::vec2 cellCenter(const glm::ivec2 &cell) const {
-    return glm::vec2((static_cast<float>(cell.x) + 0.5f) * kCellSize,
-                     (static_cast<float>(cell.y) + 0.5f) * kCellSize);
+    return glm::vec2((static_cast<float>(cell.x) + 0.5f) * ceCellSize,
+                     (static_cast<float>(cell.y) + 0.5f) * ceCellSize);
   }
 
   bool occupiedBySnake(const glm::ivec2 &cell) const {
@@ -131,8 +145,8 @@ private:
   ///          and leave food where it was, which in practice only happens once
   ///          the player has all but won.
   void placeFood() {
-    std::uniform_int_distribution<int> colDist(0, kGridCols - 1);
-    std::uniform_int_distribution<int> rowDist(0, kGridRows - 1);
+    std::uniform_int_distribution<int> colDist(0, ceGridCols - 1);
+    std::uniform_int_distribution<int> rowDist(0, ceGridRows - 1);
     for (int attempt = 0; attempt < 100; ++attempt) {
       glm::ivec2 candidate(colDist(mRng), rowDist(mRng));
       if (not occupiedBySnake(candidate)) {
@@ -152,7 +166,7 @@ private:
 
   void resetRound(IRenderer &renderer) {
     mSnake.clear();
-    glm::ivec2 start(kGridCols / 2, kGridRows / 2);
+    glm::ivec2 start(ceGridCols / 2, ceGridRows / 2);
     mSnake.push_back(start);
     mSnake.push_back(start - glm::ivec2(1, 0));
     mSnake.push_back(start - glm::ivec2(2, 0));
@@ -183,8 +197,8 @@ private:
 
     glm::ivec2 head = mSnake.front() + mDirection;
 
-    if (head.x < 0 || head.x >= kGridCols || head.y < 0 ||
-        head.y >= kGridRows) {
+    if (head.x < 0 || head.x >= ceGridCols || head.y < 0 ||
+        head.y >= ceGridRows) {
       mRoundOver = true;
       mAudioSystem.play(*mLoseSfx, mAudioSettings.sfxVolume);
       updateHudText(renderer);
@@ -210,9 +224,9 @@ private:
     if (grew) {
       mScore += 10;
       mAudioSystem.play(*mPickupSfx, mAudioSettings.sfxVolume);
-      mParticleBursts.spawn(renderer, mParticlePipelineDesc,
-                            glm::vec3(cellCenter(head), 0.0f),
-                            mFruitEatEmitterAsset);
+      mParticleBursts.spawn(
+          renderer, mParticlePipelineDesc, glm::vec3(cellCenter(head), 0.0f),
+          mFruitEatEmitterAsset, glm::vec4(ceFruitEatColor, 1.0f));
       if (mSnake.size() <= mSegments.size())
         placeFood();
     } else {
@@ -280,8 +294,14 @@ public:
     if (not mParticlePipeline)
       mParticlePipeline = renderer.createPipeline(mParticlePipelineDesc);
 
-    float worldWidth = kGridCols * kCellSize;
-    float worldHeight = kGridRows * kCellSize;
+    // See mParticleTexture's own doc comment - bound ONCE, here, for the
+    // whole layer's lifetime.
+    mParticleTexture =
+        mFruitEatEmitterAsset->getData()->textureAsset->instantiate(
+            *mParticlePipeline, "diffuseTexture", ITexture::Filter::Linear);
+
+    float worldWidth = ceGridCols * ceCellSize;
+    float worldHeight = ceGridRows * ceCellSize;
     mOrthoCamera = std::make_shared<OrthographicCamera>(
         0.0f, worldWidth, 0.0f, worldHeight, 0.1f, 10.0f);
     mOrthoCamera->lookAt(glm::vec3(0.0f, 0.0f, 1.0f),
@@ -291,9 +311,9 @@ public:
     UVRect whiteUV = mSpriteAtlas->getRegion("white");
     UVRect fruitUV = mSpriteAtlas->getRegion("fruit");
 
-    glm::vec2 segmentSize(kCellSize * 0.9f, kCellSize * 0.9f);
-    mSegments.reserve(kMaxSnakeLength);
-    for (size_t i = 0; i < kMaxSnakeLength; ++i) {
+    glm::vec2 segmentSize(ceCellSize * 0.9f, ceCellSize * 0.9f);
+    mSegments.reserve(ceMaxSnakeLength);
+    for (size_t i = 0; i < ceMaxSnakeLength; ++i) {
       // Head slightly brighter than the body, purely cosmetic.
       glm::vec3 color = (i == 0) ? glm::vec3(0.4f, 1.0f, 0.5f)
                                  : glm::vec3(0.25f, 0.75f, 0.35f);
@@ -308,8 +328,8 @@ public:
     // region) instead of a flat-tinted white square - color stays white so
     // the sprite's own art shows through unmodified.
     mFood = std::make_unique<RSprite>(mPipeline, glm::vec2(0.0f),
-                                      glm::vec2(kCellSize * 0.8f), mSpriteAtlas,
-                                      fruitUV, glm::vec3(1.0f));
+                                      glm::vec2(ceCellSize * 0.8f),
+                                      mSpriteAtlas, fruitUV, glm::vec3(1.0f));
     mFood->onInit(renderer);
 
     mHud = std::make_unique<ScreenTextLabel>(renderer, *mFontAsset, "Score: 0",
@@ -364,8 +384,8 @@ public:
       return;
 
     mTickAccumulator += deltaTime;
-    while (mTickAccumulator >= kTickInterval) {
-      mTickAccumulator -= kTickInterval;
+    while (mTickAccumulator >= ceTickInterval) {
+      mTickAccumulator -= ceTickInterval;
       step(renderer);
       if (mRoundOver)
         break;

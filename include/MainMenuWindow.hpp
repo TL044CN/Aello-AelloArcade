@@ -55,14 +55,14 @@ public:
                    SceneManagerLayer& sceneManager, GUI::IWidget* settingsPanel, IWindow& window,
                    MusicController& music)
         : PopupWindow(width, height, std::move(menuFont)) {
-        constexpr glm::vec2 kPanelSize(220.0f, 310.0f);
-        glm::vec2 panelPos((static_cast<float>(width) - kPanelSize.x) * 0.5f,
-                           (static_cast<float>(height) - kPanelSize.y) * 0.5f);
+        constexpr glm::vec2 cePanelSize(220.0f, 310.0f);
+        glm::vec2 panelPos((static_cast<float>(width) - cePanelSize.x) * 0.5f,
+                           (static_cast<float>(height) - cePanelSize.y) * 0.5f);
 
         auto panel = std::make_unique<GUI::Panel>();
 
         GUI::IWidget* panelPtr = panel.get();
-        panel->setRect(GUI::Rect{panelPos, kPanelSize});
+        panel->setRect(GUI::Rect{panelPos, cePanelSize});
         panel->setSizer(std::make_unique<GUI::BoxSizer>(GUI::Orientation::Vertical));
 
         panel->addChild(std::make_unique<GUI::Label>(mFont, "Aello Arcade"), 0.0f, 8.0f);

@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Breakout ball trail - color-neutral by design (Start/End are pure white
+  fading dim/transparent). The actual hue comes from a runtime colorTint (see
+  RParticleEmitter's own constructor doc comment), passed in by
+  BreakoutLayer::onAttach() as the ball's own tint color when constructing
+  mBallTrail - so the trail always matches whatever color the ball actually
+  is, with no color duplicated here.
+
+  Very short lifetime and near-zero velocity so each spark fades almost
+  exactly where the fast-moving ball left it, reading as a comet trail rather
+  than a spray. Additive blending so overlapping sparks brighten instead of
+  occluding each other.
+-->
 <ParticleEmitter>
     <EmissionRate>45.0</EmissionRate>
     <MaxParticles>30</MaxParticles>
@@ -18,8 +31,8 @@
     <Size start="0.22" end="0.02"/>
 
     <Color>
-        <Start r="1.0" g="0.75" b="0.35" a="0.85"/>
-        <End r="1.0" g="0.25" b="0.05" a="0.0"/>
+        <Start r="1.0" g="1.0" b="1.0" a="0.85"/>
+        <End r="0.3" g="0.3" b="0.3" a="0.0"/>
     </Color>
 
     <Texture>textures/particle_spark.png</Texture>

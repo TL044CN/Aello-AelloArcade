@@ -78,12 +78,20 @@ public:
   ///                     Its own texture is never used (see
   ///                     onInitSharedTexture()) - the caller's
   ///                     externally-bound texture is what actually draws.
+  /// @param colorTint Multiplied over the asset's own colorStart/colorEnd
+  ///                  gradient (default white = no-op) - see
+  ///                  RParticleEmitter's own constructor doc comment. Lets
+  ///                  ONE shared, neutral-colored emitter asset (e.g. one
+  ///                  "brick_break.xml") be recolored per burst instead of
+  ///                  needing a near-duplicate asset file per color variant.
   void spawn(IRenderer &renderer, const PipelineDesc &pipelineDesc,
              const glm::vec3 &center,
-             const std::shared_ptr<IParticleEmitterAsset> &emitterAsset) {
+             const std::shared_ptr<IParticleEmitterAsset> &emitterAsset,
+             const glm::vec4 &colorTint = glm::vec4(1.0f)) {
     auto data = emitterAsset->getData();
     auto emitter =
-        std::make_unique<RParticleEmitter>(pipelineDesc, center, emitterAsset);
+        std::make_unique<RParticleEmitter>(pipelineDesc, center, emitterAsset,
+                                           ITexture::Filter::Linear, colorTint);
     emitter->onInitSharedTexture(renderer);
     mBursts.push_back(Burst{std::move(emitter), data->lifetimeMax + 0.05f});
   }
