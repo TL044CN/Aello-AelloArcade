@@ -1,0 +1,50 @@
+# Style guide for Aello_Arcade, matching AelloEngine/AelloGUI/AelloPhysics's
+# intended style (see the workspace root CLAUDE.md's C++ style guide) - copied
+# from AelloTest/.clang-format, the one sibling repo that already had this
+# file on disk.
+Language: Cpp
+Standard: Latest
+BasedOnStyle: LLVM
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+
+# Braces attached to the same line (namespace/class/function/control-flow).
+BreakBeforeBraces: Attach
+
+# `public:` / `private:` / `protected:` flush with the class body, not
+# half-indented like upstream LLVM style.
+AccessModifierOffset: -4
+IndentAccessModifiers: false
+
+NamespaceIndentation: None
+FixNamespaceComments: true
+
+PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+
+AlignAfterOpenBracket: Align
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+AlignTrailingComments: true
+
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortLambdasOnASingleLine: None
+
+BinPackArguments: true
+BinPackParameters: true
+
+SpaceBeforeParens: ControlStatements
+SpaceAfterTemplateKeyword: false
+SpacesInAngles: Never
+
+IncludeBlocks: Preserve
+SortIncludes: false
+
+Cpp11BracedListStyle: true
