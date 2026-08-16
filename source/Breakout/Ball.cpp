@@ -34,9 +34,6 @@ void Ball::attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& c
 
     registry.emplace<AABBCollider>(mEntity, colliderHalfExtents);
 
-    // Pushes this ball's sprite center to match its simulated Transform once
-    // per PhysicsWorld::step() - see this class's own doc comment on why
-    // mPipeline is kept around for exactly this callback.
     registry.emplace<RenderSync>(mEntity, RenderSync{[this](const Transform& transform) {
                                      setCenter(*mPipeline, glm::vec2(transform.position.x, transform.position.y));
                                  }});
@@ -62,10 +59,8 @@ void Ball::bounceOffPaddle(Aello::Physics::PhysicsWorld& world, float paddleCent
 
     float offset = (ballX - paddleCenterX) / paddleHalfWidth;
     body.velocity.x = offset * mSpeed * 0.8f;
-    // resolve() picks whichever axis (x or y) has the shallowest overlap as
-    // the bounce axis - a corner/edge paddle hit can pick x, leaving y
-    // untouched (still falling). Without this, the ball could fall straight
-    // through the paddle after such a hit.
+    // Force y upward - an edge hit can resolve on the x axis only, leaving the
+    // ball still falling.
     body.velocity.y = std::abs(body.velocity.y);
     mRotationSpeed = 5.0f + std::abs(offset) * 8.0f;
 }

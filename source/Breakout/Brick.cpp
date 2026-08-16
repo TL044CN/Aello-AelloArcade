@@ -26,9 +26,6 @@ void Brick::attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& 
     mEntity = registry.create();
     registry.emplace<Transform>(mEntity, glm::vec3(getCenter(), 0.0f));
 
-    // Immovable but restitution-contributing - see BreakoutLayer's own
-    // staticBouncyBody() doc comment for why a static collider still needs a
-    // RigidBody at all.
     RigidBody body;
     body.inverseMass = 0.0f;
     body.restitution = 1.0f;

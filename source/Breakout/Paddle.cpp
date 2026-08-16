@@ -28,9 +28,6 @@ void Paddle::attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3&
     mEntity = registry.create();
     registry.emplace<Transform>(mEntity, glm::vec3(getCenter(), 0.0f));
 
-    // Immovable but restitution-contributing - see BreakoutLayer's own
-    // staticBouncyBody() doc comment for why a static collider still needs a
-    // RigidBody at all.
     RigidBody body;
     body.inverseMass = 0.0f;
     body.restitution = 1.0f;
@@ -46,9 +43,7 @@ void Paddle::update(float deltaTime, IPipeline& pipeline, Aello::Physics::Physic
 
     setCenter(pipeline, glm::vec2(x, mY));
 
-    // Written BEFORE the caller's PhysicsWorld::step() - step() calls detect()
-    // internally, which must see this frame's position, not last frame's
-    // (stale-by-one-frame collision otherwise).
+    // Must run before PhysicsWorld::step(), or detect() sees a stale position.
     world.registry().get<Aello::Physics::Transform>(mEntity).position = glm::vec3(x, mY, 0.0f);
 }
 
