@@ -19,10 +19,18 @@
 #include "Snake/SnakeLayer.hpp"
 #include <Aello/Renderer/SceneManagerLayer.hpp>
 
+#include <Aello/Core/Config.hpp>
 #include <Aello/Platform/GLFW/GLFWWindow.hpp>
 #include <Aello/Platform/Vulkan/VulkanRenderer.hpp>
 #include <Aello/Resource/IAudioAsset.hpp>
 #include <Aello/Resource/IFontAsset.hpp>
+
+#if AELLO_DEBUG_BUILD
+#include <Aello_GUI/Debug/DebugMenuLayer.hpp>
+#include <Aello_GUI/Debug/LogWindow.hpp>
+#include <Aello_GUI/Debug/MaterialDebugWindow.hpp>
+#include <Aello_GUI/Debug/SpriteDebugWindow.hpp>
+#endif
 
 #include <GLFW/glfw3.h>
 
@@ -91,6 +99,23 @@ void MyApp::onInit() {
 
     mLayers.push_back(settingsWindow.releaseLayer());
     mLayers.push_back(merchantShopWindow.releaseLayer());
+
+#if AELLO_DEBUG_BUILD
+    // F2 debug menu - see Aello_GUI/Debug/DebugMenuLayer.hpp. Pushed last so
+    // it (and the inspector windows below it) get first refusal on input.
+    Aello::GUI::LogWindow logWindow(width, height, hudFont);
+    Aello::GUI::SpriteDebugWindow spriteWindow(width, height, hudFont);
+    Aello::GUI::MaterialDebugWindow materialWindow(width, height, hudFont, *mResourceManager);
+    Aello::GUI::IWidget* logPanel = logWindow.getRoot();
+    Aello::GUI::IWidget* spritePanel = spriteWindow.getRoot();
+    Aello::GUI::IWidget* materialPanel = materialWindow.getRoot();
+
+    mLayers.push_back(logWindow.releaseLayer());
+    mLayers.push_back(spriteWindow.releaseLayer());
+    mLayers.push_back(materialWindow.releaseLayer());
+    mLayers.push_back(
+        std::make_unique<Aello::GUI::DebugMenuLayer>(width, height, hudFont, logPanel, spritePanel, materialPanel));
+#endif
 
     for (const auto& layer : mLayers) {
         layer->onAttach(*mRenderer);
