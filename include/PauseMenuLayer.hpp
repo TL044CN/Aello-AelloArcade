@@ -173,6 +173,10 @@ public:
         return mGuiLayer->onChar(event);
     }
 
+    bool onWindowResize(const WindowResizeEvent& event) override {
+        return mGuiLayer->onWindowResize(event);
+    }
+
     /// @brief ESC opens the menu (only while a game is active) or closes it if
     ///        already open; every other key is swallowed while open so it can't
     ///        reach the paused game layer underneath

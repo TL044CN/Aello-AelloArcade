@@ -11,7 +11,7 @@
 
 #pragma once
 
-#include "common/SpriteRenderable.hpp"
+#include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
 #include <Aello/Renderer/IPipeline.hpp>
 #include <Aello/Renderer/UVRect.hpp>

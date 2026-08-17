@@ -13,7 +13,7 @@
 #include "common/AudioSettings.hpp"
 #include "common/IPausableLayer.hpp"
 #include "common/ParticleBurstPool.hpp"
-#include "common/SpriteRenderable.hpp"
+#include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
 #include <Aello/Camera/OrthographicCamera.hpp>
 #include <Aello/Core/AudioSystem.hpp>

@@ -30,8 +30,7 @@ void MyApp::onInit() {
     mName = "Aello Arcade";
     mSize = {1000, 750};
 
-    mWindow = std::make_unique<Aello::GLFWWindow>(
-        Aello::GLFWWindow::Hints{{GLFW_CLIENT_API, GLFW_NO_API}, {GLFW_RESIZABLE, GLFW_FALSE}});
+    mWindow = std::make_unique<Aello::GLFWWindow>(Aello::GLFWWindow::Hints{{GLFW_CLIENT_API, GLFW_NO_API}});
 
     const auto& [width, height] = mSize;
     mWindow->init(width, height, mName);

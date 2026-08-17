@@ -26,12 +26,25 @@
             <Tile id="obstacle.chasm.hole" col="4" row="0"/>
         </Grid>
     </Image>
-    <Image path="textures/player_walk.png">
+    <Image path="textures/Soldier_32x.png">
         <Grid tileWidth="32" tileHeight="32">
-            <Line id="player.walk.down" row="0" startCol="0" frameCount="3" frameDuration="0.11" loop="true"/>
-            <Line id="player.walk.up" row="1" startCol="0" frameCount="3" frameDuration="0.11" loop="true"/>
-            <Line id="player.walk.left" row="2" startCol="0" frameCount="3" frameDuration="0.11" loop="true"/>
-            <Line id="player.walk.right" row="3" startCol="0" frameCount="3" frameDuration="0.11" loop="true"/>
+            <Line id="soldier.idle" row="0" startCol="0" frameCount="6" frameDuration="0.15" loop="true"/>
+            <Line id="soldier.walk" row="1" startCol="0" frameCount="8" frameDuration="0.10" loop="true"/>
+            <Line id="soldier.attack01" row="2" startCol="0" frameCount="6" frameDuration="0.07" loop="false"/>
+            <Line id="soldier.attack02" row="3" startCol="0" frameCount="6" frameDuration="0.07" loop="false"/>
+            <Line id="soldier.attack03" row="4" startCol="0" frameCount="9" frameDuration="0.06" loop="false"/>
+            <Line id="soldier.hurt" row="5" startCol="0" frameCount="4" frameDuration="0.10" loop="false"/>
+            <Line id="soldier.death" row="6" startCol="0" frameCount="4" frameDuration="0.15" loop="false"/>
+        </Grid>
+    </Image>
+    <Image path="textures/Orc_32x.png">
+        <Grid tileWidth="32" tileHeight="32">
+            <Line id="orc.idle" row="0" startCol="0" frameCount="6" frameDuration="0.15" loop="true"/>
+            <Line id="orc.walk" row="1" startCol="0" frameCount="8" frameDuration="0.10" loop="true"/>
+            <Line id="orc.attack01" row="2" startCol="0" frameCount="6" frameDuration="0.07" loop="false"/>
+            <Line id="orc.attack02" row="3" startCol="0" frameCount="6" frameDuration="0.07" loop="false"/>
+            <Line id="orc.hurt" row="4" startCol="0" frameCount="4" frameDuration="0.10" loop="false"/>
+            <Line id="orc.death" row="5" startCol="0" frameCount="4" frameDuration="0.15" loop="false"/>
         </Grid>
     </Image>
     <Image path="textures/BreakoutBrick.png">

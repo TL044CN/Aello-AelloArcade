@@ -10,7 +10,7 @@
  */
 #pragma once
 
-#include "common/SpriteRenderable.hpp"
+#include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
 #include <glm/glm.hpp>
 

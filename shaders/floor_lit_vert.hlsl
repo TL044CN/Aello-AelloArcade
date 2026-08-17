@@ -20,8 +20,8 @@ struct VSOutput
     // orientation to derive, so normal/tangent are just fixed constants
     // (not a new vertex attribute) rather than baked-and-interpolated like a
     // real 3D mesh would need. tangent = world +X, matching this quad's own
-    // localUV.x increasing in the world +X direction (see
-    // common/SpriteRenderable.cpp's writeCorners()).
+    // localUV.x increasing in the world +X direction (see AelloEngine's
+    // Renderer/Renderable/SpriteRenderable.cpp's writeCorners()).
     float3 normal : TEXCOORD4;
     float3 tangent : TEXCOORD5;
 };
