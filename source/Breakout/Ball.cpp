@@ -20,6 +20,18 @@ Ball::Ball(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasAss
     : RSprite(pipeline, center, size, std::move(atlasAsset), uvRect, color), mPipeline(std::move(pipeline)),
       mSpeed(speed) {}
 
+Aello::Physics::Entity Ball::entity() const {
+    return mEntity;
+}
+
+void Ball::bounceOffSurface() {
+    mRotationSpeed = -mRotationSpeed;
+}
+
+bool Ball::isBelow(float y) const {
+    return getCenter().y - getSize().y * 0.5f < y;
+}
+
 void Ball::attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents) {
     using namespace Aello::Physics;
 

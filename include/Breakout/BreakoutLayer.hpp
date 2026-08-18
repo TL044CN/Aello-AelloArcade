@@ -20,7 +20,7 @@
 #include "common/ParticleBurstPool.hpp"
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
-#include <Aello/Camera/OrthographicCamera.hpp>
+#include <Aello/Platform/Vulkan/VulkanOrthographicCamera.hpp>
 #include <Aello/Core/AudioSystem.hpp>
 #include <Aello/Event/KeyboardEvent.hpp>
 #include <Aello/Renderer/IRenderer.hpp>
@@ -96,7 +96,7 @@ private:
     PipelineDesc mParticlePipelineDesc;
     std::shared_ptr<IPipeline> mParticlePipeline;
 
-    std::shared_ptr<OrthographicCamera> mOrthoCamera;
+    std::shared_ptr<VulkanOrthographicCamera> mOrthoCamera;
     std::unique_ptr<Breakout::Paddle> mPaddle;
     std::unique_ptr<Breakout::Ball> mBall;
     std::vector<std::unique_ptr<Breakout::Brick>> mBricks;
@@ -134,15 +134,11 @@ public:
                   ResourceManager& resourceManager, AudioSystem& audioSystem, AudioSettings& audioSettings);
 
     void setPaused(bool paused) override;
-    bool isPaused() const override {
-        return mPaused;
-    }
-    void reset() override {
-        resetRound();
-    }
+    bool isPaused() const override;
+    void reset() override;
 
     void onAttach(IRenderer& renderer) override;
-    void onDetach() override {}
+    void onDetach() override;
     void onDestroy(IRenderer& renderer) override;
     void onRender(IRenderer& renderer) override;
     void onUpdate(float deltaTime, IRenderer& renderer) override;

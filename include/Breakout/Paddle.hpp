@@ -46,16 +46,10 @@ public:
     /// @brief Register this paddle's collider/rigidbody entity in `world`
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
 
-    Aello::Physics::Entity entity() const {
-        return mEntity;
-    }
+    Aello::Physics::Entity entity() const;
 
-    void setMovingLeft(bool held) {
-        mMovingLeft = held;
-    }
-    void setMovingRight(bool held) {
-        mMovingRight = held;
-    }
+    void setMovingLeft(bool held);
+    void setMovingRight(bool held);
 
     /// @brief Advance x from current input, clamp to the playfield, and write
     ///        the result into both physics and this paddle's sprite
@@ -65,16 +59,10 @@ public:
     ///        sprite
     void reset(IPipeline& pipeline, Aello::Physics::PhysicsWorld& world, float centerX);
 
-    float centerX() const {
-        return getCenter().x;
-    }
-    float halfWidth() const {
-        return getSize().x * 0.5f;
-    }
+    float centerX() const;
+    float halfWidth() const;
     /// @brief World-space top edge y - where a ball rests/spawns above it
-    float topY() const {
-        return getCenter().y + getSize().y * 0.5f;
-    }
+    float topY() const;
 };
 
 } // namespace Aello::Breakout

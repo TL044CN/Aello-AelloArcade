@@ -21,6 +21,30 @@ Paddle::Paddle(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtla
     : RSprite(std::move(pipeline), center, size, std::move(atlasAsset), uvRect, color), mSpeed(speed),
       mWorldWidth(worldWidth), mY(center.y) {}
 
+Aello::Physics::Entity Paddle::entity() const {
+    return mEntity;
+}
+
+void Paddle::setMovingLeft(bool held) {
+    mMovingLeft = held;
+}
+
+void Paddle::setMovingRight(bool held) {
+    mMovingRight = held;
+}
+
+float Paddle::centerX() const {
+    return getCenter().x;
+}
+
+float Paddle::halfWidth() const {
+    return getSize().x * 0.5f;
+}
+
+float Paddle::topY() const {
+    return getCenter().y + getSize().y * 0.5f;
+}
+
 void Paddle::attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents) {
     using namespace Aello::Physics;
 

@@ -39,41 +39,27 @@ public:
     /// @param track The music to loop
     /// @param settings Read for musicVolume on every start(), and kept in sync by
     ///                 setVolume() - must outlive this controller
-    MusicController(AudioSystem& audioSystem, std::shared_ptr<IAudioAsset> track, AudioSettings& settings)
-        : mAudioSystem(audioSystem), mTrack(std::move(track)), mSettings(settings) {}
+    MusicController(AudioSystem& audioSystem, std::shared_ptr<IAudioAsset> track, AudioSettings& settings);
 
     /// @brief Start the track looping from the beginning - if a voice from an
     ///        earlier start() is still around (paused or not), it's discarded
     ///        first via stop()
-    void start() {
-        stop();
-        mHandle = mAudioSystem.playLooping(*mTrack, mSettings.musicVolume);
-    }
+    void start();
 
     /// @brief Pause in place - resume() continues from exactly here
-    void pause() {
-        mAudioSystem.pause(mHandle);
-    }
+    void pause();
 
     /// @brief Resume from wherever pause() left off
-    void resume() {
-        mAudioSystem.resume(mHandle);
-    }
+    void resume();
 
     /// @brief Stop and discard the voice entirely - a later start() begins fresh,
     ///        not from here (see pause()/resume() for position-preserving)
-    void stop() {
-        mAudioSystem.stop(mHandle);
-        mHandle = 0;
-    }
+    void stop();
 
     /// @brief Update the shared music volume, applying it live if currently
     ///        playing or paused (see Aello::AudioSystem::setVolume())
     /// @param volume Linear volume multiplier (1.0 = the track's natural volume)
-    void setVolume(float volume) {
-        mSettings.musicVolume = volume;
-        mAudioSystem.setVolume(mHandle, volume);
-    }
+    void setVolume(float volume);
 };
 
 } // namespace Aello

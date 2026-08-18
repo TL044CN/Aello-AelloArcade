@@ -76,11 +76,21 @@ void BreakoutLayer::setPaused(bool paused) {
     }
 }
 
+bool BreakoutLayer::isPaused() const {
+    return mPaused;
+}
+
+void BreakoutLayer::reset() {
+    resetRound();
+}
+
+void BreakoutLayer::onDetach() {}
+
 void BreakoutLayer::onAttach(IRenderer& renderer) {
     mSpritePipeline = mSpriteMaterialAsset->instantiate(renderer).pipeline;
     mBrickPipeline = mBrickMaterialAsset->instantiate(renderer).pipeline;
 
-    mOrthoCamera = std::make_shared<OrthographicCamera>(0.0f, ceWorldWidth, 0.0f, ceWorldHeight, 0.1f, 10.0f);
+    mOrthoCamera = std::make_shared<VulkanOrthographicCamera>(0.0f, ceWorldWidth, 0.0f, ceWorldHeight, 0.1f, 10.0f);
     mOrthoCamera->lookAt(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
     setCamera(mOrthoCamera);
 
@@ -118,7 +128,7 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
         *mParticlePipeline, "diffuseTexture", ITexture::Filter::Linear);
 
     mBallTrail = std::make_unique<RParticleEmitter>(
-        mParticlePipelineDesc, glm::vec3(paddleStartX, cePaddleY + 1.0f, 0.0f), mBallTrailEmitterAsset,
+        mParticlePipeline->getDescriptor(), glm::vec3(paddleStartX, cePaddleY + 1.0f, 0.0f), mBallTrailEmitterAsset,
         ITexture::Filter::Linear, glm::vec4(ceBallColor, 1.0f));
     mBallTrail->onInitSharedTexture(renderer);
 
@@ -179,8 +189,9 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
                 mScore += 10;
                 mBall->bounceOffSurface();
                 if (mFrameRenderer) {
-                    mParticleBursts.spawn(*mFrameRenderer, mParticlePipelineDesc, glm::vec3(b.getCenter(), 0.0f),
-                                          mBrickBreakEmitterAsset, glm::vec4(b.baseColor(), 1.0f));
+                    mParticleBursts.spawn(*mFrameRenderer, mParticlePipeline->getDescriptor(),
+                                          glm::vec3(b.getCenter(), 0.0f), mBrickBreakEmitterAsset,
+                                          glm::vec4(b.baseColor(), 1.0f));
                 }
                 mAudioSystem.play(*mBreakSfx, mAudioSettings.sfxVolume);
             });

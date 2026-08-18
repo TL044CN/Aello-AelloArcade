@@ -26,6 +26,8 @@
 #include <Aello/Resource/IFontAsset.hpp>
 
 #if AELLO_DEBUG_BUILD
+#include <Aello_GUI/Debug/AssetPreviewLayer.hpp>
+#include <Aello_GUI/Debug/AssetPreviewWindow.hpp>
 #include <Aello_GUI/Debug/DebugMenuLayer.hpp>
 #include <Aello_GUI/Debug/LogWindow.hpp>
 #include <Aello_GUI/Debug/MaterialDebugWindow.hpp>
@@ -103,16 +105,27 @@ void MyApp::onInit() {
 #if AELLO_DEBUG_BUILD
     // F2 debug menu - see Aello_GUI/Debug/DebugMenuLayer.hpp. Pushed last so
     // it (and the inspector windows below it) get first refusal on input.
+    // previewLayer must be pushed to mLayers before previewWindow below, so
+    // it's onAttach()'d first - previewWindow's viewport widget binds
+    // previewLayer's render target texture during its own onAttach().
+    auto previewLayer = std::make_unique<Aello::GUI::AssetPreviewLayer>(360, 300, *mResourceManager);
+    Aello::GUI::AssetPreviewLayer& previewLayerRef = *previewLayer;
+    Aello::GUI::AssetPreviewWindow previewWindow(width, height, hudFont, previewLayerRef);
+    Aello::GUI::IWidget* previewPanel = previewWindow.getRoot();
+
     Aello::GUI::LogWindow logWindow(width, height, hudFont);
     Aello::GUI::SpriteDebugWindow spriteWindow(width, height, hudFont);
-    Aello::GUI::MaterialDebugWindow materialWindow(width, height, hudFont, *mResourceManager);
+    Aello::GUI::MaterialDebugWindow materialWindow(width, height, hudFont, *mResourceManager, renderer, previewLayerRef,
+                                                   previewPanel);
     Aello::GUI::IWidget* logPanel = logWindow.getRoot();
     Aello::GUI::IWidget* spritePanel = spriteWindow.getRoot();
     Aello::GUI::IWidget* materialPanel = materialWindow.getRoot();
 
+    mLayers.push_back(std::move(previewLayer));
     mLayers.push_back(logWindow.releaseLayer());
     mLayers.push_back(spriteWindow.releaseLayer());
     mLayers.push_back(materialWindow.releaseLayer());
+    mLayers.push_back(previewWindow.releaseLayer());
     mLayers.push_back(
         std::make_unique<Aello::GUI::DebugMenuLayer>(width, height, hudFont, logPanel, spritePanel, materialPanel));
 #endif

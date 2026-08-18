@@ -49,9 +49,7 @@ public:
     /// @brief Register this ball's collider/rigidbody entity in `world`
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
 
-    Aello::Physics::Entity entity() const {
-        return mEntity;
-    }
+    Aello::Physics::Entity entity() const;
 
     /// @brief Reposition just above the paddle with a fixed launch velocity/spin
     void reset(Aello::Physics::PhysicsWorld& world, float paddleCenterX, float paddleTopY);
@@ -61,16 +59,12 @@ public:
     void bounceOffPaddle(Aello::Physics::PhysicsWorld& world, float paddleCenterX, float paddleHalfWidth);
 
     /// @brief Reverse spin direction - for any bounce that isn't a paddle hit
-    void bounceOffSurface() {
-        mRotationSpeed = -mRotationSpeed;
-    }
+    void bounceOffSurface();
 
     void updateRotation(IPipeline& pipeline, float deltaTime);
 
     /// @brief Whether this ball's bottom edge has fallen below `y`
-    bool isBelow(float y) const {
-        return getCenter().y - getSize().y * 0.5f < y;
-    }
+    bool isBelow(float y) const;
 };
 
 } // namespace Aello::Breakout

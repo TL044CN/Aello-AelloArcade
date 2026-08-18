@@ -56,21 +56,11 @@ public:
     /// @brief Register this brick's collider/rigidbody entity in `world`
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
 
-    Aello::Physics::Entity entity() const {
-        return mEntity;
-    }
-    uint8_t maxHits() const {
-        return mMaxHits;
-    }
-    uint8_t currentHits() const {
-        return mCurrentHits;
-    }
-    bool isAlive() const {
-        return mCurrentHits > 0;
-    }
-    const glm::vec3& baseColor() const {
-        return mBaseColor;
-    }
+    Aello::Physics::Entity entity() const;
+    uint8_t maxHits() const;
+    uint8_t currentHits() const;
+    bool isAlive() const;
+    const glm::vec3& baseColor() const;
 
     /// @brief Apply one hit - breaks (removing this brick's collider) once
     ///        hits remaining reaches zero
@@ -81,9 +71,7 @@ public:
     void reset(IPipeline& pipeline, Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
 
     /// @brief Callback fired once, synchronously, when this brick breaks
-    void setOnBreak(std::function<void(Brick&)> callback) {
-        mOnBreakCallback = std::move(callback);
-    }
+    void setOnBreak(std::function<void(Brick&)> callback);
 };
 
 } // namespace Aello::Breakout

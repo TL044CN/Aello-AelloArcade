@@ -26,10 +26,8 @@ private:
     Aello::AudioSettings mAudioSettings;
 
     /// @brief Owned here (not a local in onInit()) since Aello::PauseMenuLayer
-    ///        keeps a reference to it for the application's whole lifetime -
-    ///        a stack-local in onInit() would dangle the moment onInit() returns,
-    ///        same class of bug as MainMenuWindow/SettingsWindow capturing `this`
-    ///        used to have (see MainMenuWindow.hpp's own doc comment on that).
+    ///        keeps a reference to it for the application's whole lifetime - a
+    ///        stack-local in onInit() would dangle the moment onInit() returns.
     std::unique_ptr<Aello::MusicController> mMusic;
 
 public:

@@ -20,18 +20,12 @@ namespace Aello {
 /// @param bMin The second rectangle's minimum (bottom-left) corner
 /// @param bMax The second rectangle's maximum (top-right) corner
 /// @return True if the rectangles overlap (edge-touching counts as overlapping)
-inline bool aabbOverlap(const glm::vec2& aMin, const glm::vec2& aMax, const glm::vec2& bMin, const glm::vec2& bMax) {
-    return aMin.x <= bMax.x && aMax.x >= bMin.x && aMin.y <= bMax.y && aMax.y >= bMin.y;
-}
+bool aabbOverlap(const glm::vec2& aMin, const glm::vec2& aMax, const glm::vec2& bMin, const glm::vec2& bMax);
 
 /// @brief Get a center+size rectangle's minimum (bottom-left) corner
-inline glm::vec2 rectMin(const glm::vec2& center, const glm::vec2& size) {
-    return center - size * 0.5f;
-}
+glm::vec2 rectMin(const glm::vec2& center, const glm::vec2& size);
 
 /// @brief Get a center+size rectangle's maximum (top-right) corner
-inline glm::vec2 rectMax(const glm::vec2& center, const glm::vec2& size) {
-    return center + size * 0.5f;
-}
+glm::vec2 rectMax(const glm::vec2& center, const glm::vec2& size);
 
 } // namespace Aello

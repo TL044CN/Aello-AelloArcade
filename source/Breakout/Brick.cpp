@@ -19,6 +19,30 @@ Brick::Brick(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasA
     : RSprite(std::move(pipeline), center, size, std::move(atlasAsset), stateUVs[0], baseColor),
       mStateUVs(std::move(stateUVs)), mMaxHits(maxHits), mCurrentHits(maxHits), mBaseColor(baseColor) {}
 
+Aello::Physics::Entity Brick::entity() const {
+    return mEntity;
+}
+
+uint8_t Brick::maxHits() const {
+    return mMaxHits;
+}
+
+uint8_t Brick::currentHits() const {
+    return mCurrentHits;
+}
+
+bool Brick::isAlive() const {
+    return mCurrentHits > 0;
+}
+
+const glm::vec3& Brick::baseColor() const {
+    return mBaseColor;
+}
+
+void Brick::setOnBreak(std::function<void(Brick&)> callback) {
+    mOnBreakCallback = std::move(callback);
+}
+
 void Brick::attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents) {
     using namespace Aello::Physics;
 

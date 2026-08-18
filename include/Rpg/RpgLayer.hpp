@@ -17,7 +17,8 @@
 #include "common/ShadowCasterBox.hpp"
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
-#include <Aello/Camera/OrthographicCamera.hpp>
+#include <Aello/Platform/Vulkan/VulkanOrthographicCamera.hpp>
+#include <Aello/Platform/Vulkan/VulkanShadowMath.hpp>
 #include <Aello/Core/AudioSystem.hpp>
 #include <Aello/Core/Exceptions.hpp>
 #include <Aello/Event/KeyboardEvent.hpp>
@@ -70,29 +71,16 @@ private:
     static constexpr glm::ivec2 cePlayerStartCell{3, 3};
 
     /// @brief The camera's visible window, in cells - smaller than
-    ///        ceGridCols/ceGridRows on purpose so the map no longer fits on
-    ///        screen all at once and updateCamera() actually has something to
-    ///        scroll; previously the camera's ortho bounds were set to the
-    ///        full world size, so every cell was always visible and nothing
-    ///        ever moved.
+    ///        ceGridCols/ceGridRows so updateCamera() has something to scroll
     static constexpr int ceViewportCols = 10;
     static constexpr int ceViewportRows = 8;
 
-    /// @brief World-space height (Z, "up" toward the camera - see
-    ///        mOrthoCamera's own lookAt() call below) every point light sits
-    ///        at - real shadow casting needs a light genuinely above the
-    ///        ground/casters, not level with them (Z=0, where lights sat
-    ///        before this feature existed, is geometrically degenerate for
-    ///        casting a shadow). Deliberately well above every shadow-caster
-    ///        box's tallest point (ceActorCasterHeight/ceCrateCasterHeight), not
-    ///        just barely - a light only modestly higher than the floor it's
-    ///        illuminating (originally 1.2) sends most of its rays out at a
-    ///        near-grazing angle, i.e. very close to the cube shadow map's own
-    ///        face-boundary directions, which is exactly where a cubemap can
-    ///        sample the WRONG face's stored distance - visible as a sharp,
-    ///        straight-edged light/dark polygon slicing across the floor
-    ///        (confirmed by the user's own screenshot). A steeper angle keeps
-    ///        most illuminated ground well inside a face's interior instead.
+    /// @brief World-space height (Z, "up" toward the camera) every point
+    ///        light sits at - keep well above every shadow-caster box's
+    ///        tallest point (ceActorCasterHeight/ceCrateCasterHeight); a
+    ///        light too close to a caster's own height sends most of its
+    ///        rays out near a cubemap face boundary, which can sample the
+    ///        wrong face and produce a hard-edged shadow artifact.
     static constexpr float ceLightHeight = 3.0f * ceCellSize;
 
     /// @brief Footprint/height of the player's and each NPC's invisible
@@ -145,37 +133,25 @@ private:
     ///        mSpriteAtlas (which packs 6 different source images together) -
     ///        see mFloorNormalAtlas's own doc comment for why.
     std::shared_ptr<ITextureAtlasAsset> mFloorAtlas;
-    /// @brief Floor/wall tiles' normal-map atlas (atlases/floor_atlas_normal.xml,
-    ///        a copy of AelloTest/textures/cobble_tileset_normal.png - the
-    ///        exact same cobble tileset's normal map). Independently packed
-    ///        from mFloorAtlas on purpose: ITextureAtlasAsset::instantiate()
-    ///        uploads a whole packed atlas canvas regardless of which region
-    ///        was asked for, so a NormalMap binding needs its own atlas asset -
-    ///        and that's only guaranteed to place identically to mFloorAtlas's
-    ///        own packing if both are single-image atlases (see
-    ///        AelloTest/include/LitObjectLayer.hpp's own normalAtlas doc
-    ///        comment on this exact constraint) - verified live in onAttach()
-    ///        via an assertSameRegion() check, not just assumed.
+    /// @brief Floor/wall tiles' normal-map atlas (atlases/floor_atlas_normal.xml)
+    ///        - independently packed from mFloorAtlas, since
+    ///        ITextureAtlasAsset::instantiate() uploads a whole packed atlas
+    ///        canvas regardless of which region was asked for, so a NormalMap
+    ///        binding needs its own atlas asset. Verified to place
+    ///        identically to mFloorAtlas via an assertSameRegion() check in
+    ///        onAttach().
     std::shared_ptr<ITextureAtlasAsset> mFloorNormalAtlas;
 
     std::vector<Item> mMerchantItems;
     GUI::IWidget* mShopWindowRoot;
 
-    std::shared_ptr<OrthographicCamera> mOrthoCamera;
+    std::shared_ptr<VulkanOrthographicCamera> mOrthoCamera;
 
     /// @brief Own the FULL MaterialInstance IMaterialAsset::instantiate()
-    ///        returns - not just its .pipeline - since MaterialInstance itself
-    ///        owns the actual texture objects (`.textures`, a
-    ///        vector<unique_ptr<ITexture>>) bound into the pipeline's
-    ///        descriptor set. Discarding everything but .pipeline (as this
-    ///        code used to) let the temporary MaterialInstance's textures be
-    ///        destroyed at the end of that statement, leaving the descriptor
-    ///        set pointing at dangling VkImageView/VkSampler handles - the
-    ///        real cause of a "NormalMap ... invalid or has been destroyed"
-    ///        validation error (diffuseTexture happened to still look right by
-    ///        sheer luck of what got reused, NormalMap didn't). Matches
-    ///        AelloTest::LitObjectLayer's own `MaterialInstance mMaterial;`
-    ///        member pattern.
+    ///        returns, not just its .pipeline - MaterialInstance itself owns
+    ///        the texture objects (`.textures`) bound into the pipeline's
+    ///        descriptor set, so discarding them would leave the descriptor
+    ///        set pointing at dangling handles.
     MaterialInstance mSpriteMaterial;
     MaterialInstance mFloorMaterial;
     std::shared_ptr<IPipeline> mSpritePipeline;
@@ -297,8 +273,8 @@ private:
     ///        back to the plain wall fill for the (unreachable in practice,
     ///        given isBorder()'s own bounds) case of neither axis being at an
     ///        edge. World Y increases toward the screen's top (confirmed via
-    ///        OrthographicCamera's Vulkan NDC-Y-flip compensation - see
-    ///        ICamera::lookAt()/OrthographicCamera::recomputeProjection()), so
+    ///        VulkanOrthographicCamera's Vulkan NDC-Y-flip compensation - see
+    ///        ICamera::lookAt()/VulkanOrthographicCamera::recomputeProjection()), so
     ///        the max row is north, not row 0.
     std::string wallRegionFor(const glm::ivec2& cell) const {
         bool isNorth = cell.y == ceGridRows - 1;
@@ -455,26 +431,20 @@ public:
     }
 
     void onAttach(IRenderer& renderer) override {
-        // Pipelines come from Materials now (see materials/sprite_lit.xml,
-        // materials/floor_lit.xml) instead of hand-built PipelineDescs. The full
-        // MaterialInstance is kept (mSpriteMaterial/mFloorMaterial), not just
-        // .pipeline - see those members' own doc comment for why.
+        // Pipelines come from materials/sprite_lit.xml, materials/floor_lit.xml.
+        // The full MaterialInstance is kept (mSpriteMaterial/mFloorMaterial),
+        // not just .pipeline - see those members' own doc comment for why.
         mSpriteMaterial = mSpriteMaterialAsset->instantiate(renderer);
         mFloorMaterial = mFloorMaterialAsset->instantiate(renderer);
         mSpritePipeline = mSpriteMaterial.pipeline;
         mFloorPipeline = mFloorMaterial.pipeline;
 
-        // Guards the assumption floor/wall tiles' shared UV relies on:
-        // mFloorAtlas/mFloorNormalAtlas are two INDEPENDENTLY packed atlases
-        // (see mFloorNormalAtlas's own doc comment for why they can't be one
-        // shared atlas), yet each tile bakes only ONE shared UV and uses it to
-        // sample both textures in the shader - only correct because both atlases
-        // pack the exact same single source image (cobble_tileset.png and its
-        // normal-map counterpart), which this engine's shelf-packer places
-        // deterministically identically for a single-image atlas. Asserting it
-        // live means a future packer change that broke this determinism would
-        // fail loud at startup instead of silently misaligning a texture - same
-        // pattern AelloTest's LitObjectLayer::onAttach() already uses.
+        // Guards the assumption floor/wall tiles' shared UV relies on: each
+        // tile bakes only ONE shared UV and uses it to sample both
+        // mFloorAtlas/mFloorNormalAtlas, which is only correct if both
+        // atlases place their shared source image identically. Asserting it
+        // live means a future packer change that broke this would fail loud
+        // at startup instead of silently misaligning a texture.
         auto assertSameRegion = [](const UVRect& a, const UVRect& b, const char* key) {
             constexpr float ceEpsilon = 1e-6f;
             bool same = std::abs(a.offset.x - b.offset.x) < ceEpsilon &&
@@ -498,7 +468,8 @@ public:
         // it's smaller than the viewport.
         float viewportWidth = ceViewportCols * ceCellSize;
         float viewportHeight = ceViewportRows * ceCellSize;
-        mOrthoCamera = std::make_shared<OrthographicCamera>(0.0f, viewportWidth, 0.0f, viewportHeight, 0.1f, 10.0f);
+        mOrthoCamera =
+            std::make_shared<VulkanOrthographicCamera>(0.0f, viewportWidth, 0.0f, viewportHeight, 0.1f, 10.0f);
         mOrthoCamera->lookAt(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
         setCamera(mOrthoCamera);
         updateCamera(cellCenter(cePlayerStartCell));
@@ -562,10 +533,8 @@ public:
         }
 
         // Floor: one small tile per grid cell (including border cells - the
-        // wall tiles below draw on top of them, same as the old stretched
-        // floor quad being fully covered by the wall bars), each sampling the
-        // same "cobble.floor" atlas region - a real tiled floor, not one
-        // quad stretched over the whole map.
+        // wall tiles below draw on top of them), each sampling the same
+        // "cobble.floor" atlas region.
         UVRect floorUV = mFloorAtlas->getRegion("cobble.floor");
         for (int row = 0; row < ceGridRows; ++row) {
             for (int col = 0; col < ceGridCols; ++col) {
@@ -576,10 +545,9 @@ public:
             }
         }
 
-        // Walls: one tile per border cell, replacing the old 4 stretched bar
-        // quads - fixes the same stretching problem the floor had. Each side
-        // samples its own region (see wallRegionFor()) rather than one uniform
-        // wall tile everywhere, so the border reads as distinct side pieces.
+        // Walls: one tile per border cell. Each side samples its own region
+        // (see wallRegionFor()) rather than one uniform wall tile everywhere,
+        // so the border reads as distinct side pieces.
         for (int row = 0; row < ceGridRows; ++row) {
             for (int col = 0; col < ceGridCols; ++col) {
                 glm::ivec2 cell(col, row);
@@ -757,19 +725,14 @@ public:
 
             // Skip whichever caster this particular light is physically attached
             // to (light index 0 = the player's own torch; 1 = the Merchant's own
-            // room light, addNpc()'s 2nd call, mNpcShadowCasters index 1; 2 = the
-            // Guard's, addNpc()'s 1st call, index 0 - see onAttach()) - a caster
-            // sitting right at its own light's base has only ceLightHeight minus
-            // its own height (0.4 units) of vertical clearance, so nearly every
-            // ray from that light to the surrounding floor grazes across the top
-            // of that SAME box and gets incorrectly self-occluded, producing a
-            // hard-edged dark region around the caster with light only escaping
-            // through a narrow gap - not a real shadow, an artifact of a caster
-            // and its own light being essentially co-located.
+            // room light, mNpcShadowCasters index 1; 2 = the Guard's, index 0 -
+            // see onAttach()) - a caster co-located with its own light
+            // self-occludes, producing a hard-edged shadow artifact rather than
+            // a real shadow.
             bool skipPlayer = (i == 0);
             int skipNpcIndex = (i == 1) ? 1 : (i == 2) ? 0 : -1;
 
-            auto faceMatrices = light.computeFaceViewProjMatrices();
+            auto faceMatrices = computeFaceViewProjMatrices(light);
             for (uint32_t face = 0; face < 6; ++face) {
                 renderer.beginOffscreenPass(*mPointShadowMaps[i], face);
                 mPointShadowCastPipelines[i]->bind(renderer);
