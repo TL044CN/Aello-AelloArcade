@@ -17,7 +17,7 @@ Brick::Brick(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasA
              std::vector<UVRect> stateUVs, const glm::vec2& center, const glm::vec2& size, const glm::vec3& baseColor,
              uint8_t maxHits)
     : RSprite(std::move(pipeline), center, size, std::move(atlasAsset), stateUVs[0], baseColor),
-    mStateUVs(std::move(stateUVs)), mMaxHits(maxHits), mCurrentHits(maxHits), mBaseColor(baseColor) {}
+      mStateUVs(std::move(stateUVs)), mMaxHits(maxHits), mCurrentHits(maxHits), mBaseColor(baseColor) {}
 
 Aello::Physics::Entity Brick::entity() const {
     return mEntity;
@@ -57,7 +57,7 @@ void Brick::attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& 
     registry.emplace<RigidBody>(mEntity, body);
 
     registry.emplace<AABBCollider>(mEntity, colliderHalfExtents);
-    registry.emplace<BrickRef>(mEntity, BrickRef{this});
+    registry.emplace<BrickRef>(mEntity, this);
 }
 
 bool Brick::onHit(IPipeline& pipeline, Aello::Physics::PhysicsWorld& world) {

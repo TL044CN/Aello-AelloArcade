@@ -46,9 +46,9 @@ void Ball::attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& c
 
     registry.emplace<AABBCollider>(mEntity, colliderHalfExtents);
 
-    registry.emplace<RenderSync>(mEntity, RenderSync{[this](const Transform& transform) {
-                                     setCenter(*mPipeline, glm::vec2(transform.position.x, transform.position.y));
-                                 }});
+    registry.emplace<RenderSync>(mEntity, [this](const Transform& transform) {
+        setCenter(*mPipeline, glm::vec2(transform.position.x, transform.position.y));
+    });
 }
 
 void Ball::reset(Aello::Physics::PhysicsWorld& world, float paddleCenterX, float paddleTopY) {

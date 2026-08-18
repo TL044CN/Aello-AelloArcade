@@ -20,6 +20,7 @@
 #include <Aello_Physics/Components/RigidBody.hpp>
 #include <Aello_Physics/Components/Transform.hpp>
 #include <Aello_Physics/ECS/Entity.hpp>
+#include <Aello_Physics/ECS/IComponent.hpp>
 #include <Aello_Physics/PhysicsWorld.hpp>
 
 #include <glm/glm.hpp>
@@ -31,7 +32,7 @@
 namespace Aello::Breakout {
 
 /// @brief Points a physics Entity back at the Brick that owns it
-struct BrickRef {
+struct BrickRef : Aello::Physics::IComponent {
     class Brick* brick = nullptr;
 };
 

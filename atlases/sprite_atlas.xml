@@ -56,6 +56,7 @@
             <Tile id="brick.state.4" col="4" row="0"/>
         </Grid>
     </Image>
+    <Image path="textures/Arrow01(32x32).png" id="arrow"/>
     <Image path="textures/guard.png" id="guard"/>
     <Image path="textures/merchant.png" id="merchant"/>
     <Image path="textures/obstacle_tile.png" id="obstacle"/>
