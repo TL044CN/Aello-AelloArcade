@@ -54,19 +54,20 @@ void BreakoutLayer::resetRound() {
     updateHudText();
 }
 
-BreakoutLayer::BreakoutLayer(std::shared_ptr<IFontAsset> fontAsset, uint32_t windowWidth, uint32_t windowHeight,
-                             ResourceManager& resourceManager, AudioSystem& audioSystem, AudioSettings& audioSettings)
+BreakoutLayer::BreakoutLayer(
+    std::shared_ptr<IFontAsset> fontAsset, uint32_t windowWidth, uint32_t windowHeight,
+    ResourceManager& resourceManager, AudioSystem& audioSystem, AudioSettings& audioSettings)
     : mFontAsset(std::move(fontAsset)), mWindowWidth(windowWidth), mWindowHeight(windowHeight),
-      mAudioSystem(audioSystem), mAudioSettings(audioSettings),
-      mBounceSfx(resourceManager.load<IAudioAsset>("audio/bounce.wav")),
-      mBreakSfx(resourceManager.load<IAudioAsset>("audio/break.wav")),
-      mLoseSfx(resourceManager.load<IAudioAsset>("audio/lose.wav")),
-      mWinSfx(resourceManager.load<IAudioAsset>("audio/win.wav")),
-      mSpriteAtlas(resourceManager.load<ITextureAtlasAsset>("atlases/sprite_atlas.xml")),
-      mSpriteMaterialAsset(resourceManager.load<IMaterialAsset>("materials/sprite.xml")),
-      mBrickMaterialAsset(resourceManager.load<IMaterialAsset>("materials/brick.xml")),
-      mBallTrailEmitterAsset(resourceManager.load<IParticleEmitterAsset>("particle_emitters/ball_trail.xml")),
-      mBrickBreakEmitterAsset(resourceManager.load<IParticleEmitterAsset>("particle_emitters/brick_break.xml")) {}
+    mAudioSystem(audioSystem), mAudioSettings(audioSettings),
+    mBounceSfx(resourceManager.load<IAudioAsset>("audio/bounce.wav")),
+    mBreakSfx(resourceManager.load<IAudioAsset>("audio/break.wav")),
+    mLoseSfx(resourceManager.load<IAudioAsset>("audio/lose.wav")),
+    mWinSfx(resourceManager.load<IAudioAsset>("audio/win.wav")),
+    mSpriteAtlas(resourceManager.load<ITextureAtlasAsset>("atlases/sprite_atlas.xml")),
+    mSpriteMaterialAsset(resourceManager.load<IMaterialAsset>("materials/sprite.xml")),
+    mBrickMaterialAsset(resourceManager.load<IMaterialAsset>("materials/brick.xml")),
+    mBallTrailEmitterAsset(resourceManager.load<IParticleEmitterAsset>("particle_emitters/ball_trail.xml")),
+    mBrickBreakEmitterAsset(resourceManager.load<IParticleEmitterAsset>("particle_emitters/brick_break.xml")) {}
 
 void BreakoutLayer::setPaused(bool paused) {
     mPaused = paused;
@@ -101,35 +102,39 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
 
     float paddleStartX = ceWorldWidth * 0.5f;
 
-    mPaddle =
-        std::make_unique<Breakout::Paddle>(mSpritePipeline, mSpriteAtlas, whiteUV, glm::vec2(paddleStartX, cePaddleY),
-                                           cePaddleSize, glm::vec3(0.9f, 0.9f, 0.95f), cePaddleSpeed, ceWorldWidth);
+    mPaddle = std::make_unique<Breakout::Paddle>(
+        mSpritePipeline, mSpriteAtlas, whiteUV, glm::vec2(paddleStartX, cePaddleY),
+        cePaddleSize, glm::vec3(0.9f, 0.9f, 0.95f), cePaddleSpeed, ceWorldWidth
+    );
     mPaddle->onInit(renderer);
 
-    mBall = std::make_unique<Breakout::Ball>(mSpritePipeline, mSpriteAtlas, whiteUV,
-                                             glm::vec2(paddleStartX, cePaddleY + 1.0f), ceBallSize, ceBallColor,
-                                             ceBallSpeed);
+    mBall = std::make_unique<Breakout::Ball>(
+        mSpritePipeline, mSpriteAtlas, whiteUV,
+        glm::vec2(paddleStartX, cePaddleY + 1.0f), ceBallSize, ceBallColor,
+        ceBallSpeed
+    );
     mBall->onInit(renderer);
 
-    // BlendMode::Additive must match every particle asset this shared pipeline draws.
     auto particleVertexShader = renderer.loadShader(IShader::Stage::Vertex, "shaders/particle_vert.spv");
     auto particleFragmentShader = renderer.loadShader(IShader::Stage::Fragment, "shaders/particle_frag.spv");
     mParticlePipelineDesc = PipelineDesc{}
-                                .withShader(particleVertexShader)
-                                .withShader(particleFragmentShader)
-                                .withBlendMode(BlendMode::Additive)
-                                .withCullMode(CullMode::None)
-                                .withDepthWrite(false)
-                                .withInstanceAttributeCount(3);
+        .withShader(particleVertexShader)
+        .withShader(particleFragmentShader)
+        .withBlendMode(BlendMode::Additive)
+        .withCullMode(CullMode::None)
+        .withDepthWrite(false)
+        .withInstanceAttributeCount(3);
     mParticlePipeline = renderer.getPipeline(mParticlePipelineDesc);
     if (not mParticlePipeline) mParticlePipeline = renderer.createPipeline(mParticlePipelineDesc);
 
     mParticleTexture = mBallTrailEmitterAsset->getData()->textureAsset->instantiate(
-        *mParticlePipeline, "diffuseTexture", ITexture::Filter::Linear);
+        *mParticlePipeline, "diffuseTexture", ITexture::Filter::Linear
+    );
 
     mBallTrail = std::make_unique<RParticleEmitter>(
         mParticlePipeline->getDescriptor(), glm::vec3(paddleStartX, cePaddleY + 1.0f, 0.0f), mBallTrailEmitterAsset,
-        ITexture::Filter::Linear, glm::vec4(ceBallColor, 1.0f));
+        ITexture::Filter::Linear, glm::vec4(ceBallColor, 1.0f)
+    );
     mBallTrail->onInitSharedTexture(renderer);
 
     using namespace Aello::Physics;
@@ -180,8 +185,10 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
         for (int col = 0; col < ceBrickCols; ++col) {
             float x = startX + static_cast<float>(col) * (ceBrickSize.x + ceBrickGap);
 
-            auto brick = std::make_unique<Breakout::Brick>(mBrickPipeline, mSpriteAtlas, brickStateUVs, glm::vec2(x, y),
-                                                           ceBrickSize, rowColor, static_cast<uint8_t>(row + 1));
+            auto brick = std::make_unique<Breakout::Brick>(
+                mBrickPipeline, mSpriteAtlas, brickStateUVs, glm::vec2(x, y),
+                ceBrickSize, rowColor, static_cast<uint8_t>(row + 1)
+            );
             brick->onInit(renderer);
             brick->setRenderScale(*mBrickPipeline, 1.5f); // Extend rendering for glow
             brick->attachPhysics(mWorld, brickHalfExtents);
@@ -189,9 +196,11 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
                 mScore += 10;
                 mBall->bounceOffSurface();
                 if (mFrameRenderer) {
-                    mParticleBursts.spawn(*mFrameRenderer, mParticlePipeline->getDescriptor(),
-                                          glm::vec3(b.getCenter(), 0.0f), mBrickBreakEmitterAsset,
-                                          glm::vec4(b.baseColor(), 1.0f));
+                    mParticleBursts.spawn(
+                        *mFrameRenderer, mParticlePipeline->getDescriptor(),
+                        glm::vec3(b.getCenter(), 0.0f), mBrickBreakEmitterAsset,
+                        glm::vec4(b.baseColor(), 1.0f)
+                    );
                 }
                 mAudioSystem.play(*mBreakSfx, mAudioSettings.sfxVolume);
             });
@@ -199,8 +208,10 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
         }
     }
 
-    mHud = std::make_unique<ScreenTextLabel>(renderer, *mFontAsset, "Score: 0  Lives: 3", glm::vec2(20.0f, 20.0f),
-                                             mWindowWidth, mWindowHeight);
+    mHud = std::make_unique<ScreenTextLabel>(
+        renderer, *mFontAsset, "Score: 0  Lives: 3", glm::vec2(20.0f, 20.0f),
+        mWindowWidth, mWindowHeight
+    );
 
     mWorld.setOnCollision([this](Entity a, Entity b) {
         Entity other;
