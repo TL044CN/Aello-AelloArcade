@@ -18,17 +18,7 @@ struct VSOutput
     float4 color : TEXCOORD1;
 };
 
-// Reserved engine convention: set=0, binding=0 must be named "CameraBuffer" - the
-// engine fills it in automatically once per frame from the active ICamera.
-cbuffer CameraBuffer : register(b0)
-{
-    column_major float4x4 view;
-    column_major float4x4 proj;
-    float3 cameraRight;
-    float _padRight;
-    float3 cameraUp;
-    float _padUp;
-};
+#include "Engine/PerFrame.hlsli"
 
 // The mesh itself is a shared unit quad in LOCAL space, centered at the origin (see
 // Aello::RParticleEmitter::buildBuffers()) - instanceSize scales it and

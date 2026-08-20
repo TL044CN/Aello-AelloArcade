@@ -142,7 +142,6 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
     mPaddle->attachPhysics(mWorld, glm::vec3(cePaddleSize.x * 0.5f, cePaddleSize.y * 0.5f, ceColliderZHalfExtent));
     mBall->attachPhysics(mWorld, glm::vec3(ceBallSize.x * 0.5f, ceBallSize.y * 0.5f, ceColliderZHalfExtent));
 
-    // Left/right/ceiling only - no floor; a lost ball is game logic, not a bounce.
     Entity leftWall = mWorld.registry().create();
     mWorld.registry().emplace<PlaneCollider>(leftWall, glm::vec3(1.0f, 0.0f, 0.0f), 0.0f);
     mWorld.registry().emplace<RigidBody>(leftWall, staticBouncyBody());
@@ -255,13 +254,13 @@ void BreakoutLayer::onDestroy(IRenderer& renderer) {
 
 void BreakoutLayer::onRender(IRenderer& renderer) {
     mSpritePipeline->bind(renderer);
-    pushCameraTo(*mSpritePipeline);
+    pushCameraTo(*mSpritePipeline, renderer);
     mPaddle->onRender(*mSpritePipeline);
     mBall->onRender(*mSpritePipeline);
     mSpritePipeline->unbind(renderer);
 
     mBrickPipeline->bind(renderer);
-    pushCameraTo(*mBrickPipeline);
+    pushCameraTo(*mBrickPipeline, renderer);
     for (auto& brick : mBricks) {
         if (brick->isAlive()) {
             brick->onRender(*mBrickPipeline);
@@ -270,7 +269,7 @@ void BreakoutLayer::onRender(IRenderer& renderer) {
     mBrickPipeline->unbind(renderer);
 
     mParticlePipeline->bind(renderer);
-    pushCameraTo(*mParticlePipeline);
+    pushCameraTo(*mParticlePipeline, renderer);
     mBallTrail->onRender(*mParticlePipeline);
     mParticleBursts.render(*mParticlePipeline);
     mParticlePipeline->unbind(renderer);

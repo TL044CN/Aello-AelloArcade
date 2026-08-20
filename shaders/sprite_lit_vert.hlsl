@@ -17,35 +17,32 @@ struct VSOutput
     float2 uv : TEXCOORD0;
     float glowIntensity : TEXCOORD1;
     float2 localUV : TEXCOORD2;
-    // input.position is already world-space (RSprite bakes world-space
-    // vertex positions directly, no model matrix in this pipeline) - passed
-    // through unchanged so sprite_lit_frag.hlsl can compute per-pixel
-    // distance to each point light.
+    // input.position is local-space (RSprite bakes a canonical local quad,
+    // world placement comes from worldMatrix below) - the transformed
+    // world-space result is passed through so sprite_lit_frag.hlsl can
+    // compute per-pixel distance to each point light.
     float3 worldPos : TEXCOORD3;
 };
 
-// Reserved engine convention: set=0, binding=0 must be named "CameraBuffer" -
-// the engine fills it in automatically once per frame from the active ICamera
-// (see Aello::IPipeline::updateCameraBuffer). cameraRight/cameraUp are included
-// pre-derived so billboard shaders don't need to re-derive them from view by hand.
-cbuffer CameraBuffer : register(b0)
+// Must declare the identical CameraBuffer layout as sprite_lit_frag.hlsl.
+#define AELLO_PERFRAME_HAS_LIGHT_COUNT
+#include "Engine/PerFrame.hlsli"
+
+[[vk::push_constant]]
+cbuffer PerObjectConstants
 {
-    column_major float4x4 view;
-    column_major float4x4 proj;
-    float3 cameraRight;
-    float _padRight;
-    float3 cameraUp;
-    float _padUp;
+    #include "Engine/PerObject.hlsli"
 };
 
 VSOutput main(VSInput input)
 {
     VSOutput output;
-    output.position = mul(proj, mul(view, float4(input.position, 1.0)));
+    float3 worldPos = mul(worldMatrix, float4(input.position, 1.0)).xyz;
+    output.position = mul(proj, mul(view, float4(worldPos, 1.0)));
     output.color = input.color;
     output.uv = input.uv;
     output.glowIntensity = input.glowIntensity;
     output.localUV = input.localUV;
-    output.worldPos = input.position;
+    output.worldPos = worldPos;
     return output;
 }

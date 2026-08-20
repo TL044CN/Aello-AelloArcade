@@ -9,19 +9,20 @@ struct VSOutput
     float3 worldPos : TEXCOORD0;
 };
 
-// Pushed per shadow-casting point light, once per face per shadow-cast draw -
-// see Aello::ILayer::onShadowPass() and Aello::PointLight::computeFaceViewProjMatrices().
+// Must match point_shadow_cast_frag.hlsl's declaration exactly.
 [[vk::push_constant]]
 cbuffer PointShadowPushConstants
 {
     column_major float4x4 faceViewProj;
     float3 lightPosition;
+    #include "Engine/PerObject.hlsli"
 };
 
 VSOutput main(VSInput input)
 {
     VSOutput output;
-    output.position = mul(faceViewProj, float4(input.position, 1.0));
-    output.worldPos = input.position;
+    float3 worldPos = mul(worldMatrix, float4(input.position, 1.0)).xyz;
+    output.position = mul(faceViewProj, float4(worldPos, 1.0));
+    output.worldPos = worldPos;
     return output;
 }

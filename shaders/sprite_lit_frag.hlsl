@@ -11,174 +11,46 @@ struct PSInput
 [[vk::binding(0, 1)]] Texture2D diffuseTexture : register(t0);
 [[vk::binding(0, 1)]] SamplerState diffuseSampler : register(s0);
 
-// One TextureCube per point-light shadow slot, matching Aello::kMaxPointLights
-// (4) - separately-named bindings, not a texture array, since the engine's
-// IPipeline::bindTexture() binds one texture per reflected name. Stores linear
-// distance-to-light (see point_shadow_cast_frag.hlsl), not raw depth - a
-// cubemap can't be hardware depth-compared per-face.
-[[vk::binding(1, 1)]] TextureCube PointShadowMap0 : register(t1);
-[[vk::binding(1, 1)]] SamplerState PointShadowMap0Sampler : register(s1);
-[[vk::binding(2, 1)]] TextureCube PointShadowMap1 : register(t2);
-[[vk::binding(2, 1)]] SamplerState PointShadowMap1Sampler : register(s2);
-[[vk::binding(3, 1)]] TextureCube PointShadowMap2 : register(t3);
-[[vk::binding(3, 1)]] SamplerState PointShadowMap2Sampler : register(s3);
-[[vk::binding(4, 1)]] TextureCube PointShadowMap3 : register(t4);
-[[vk::binding(4, 1)]] SamplerState PointShadowMap3Sampler : register(s4);
+#define AELLO_PERFRAME_HAS_LIGHT_COUNT
+#include "Engine/PerFrame.hlsli"
 
-// Reserved engine convention: set=0, binding=1, named "LightBuffer" - filled
-// once per frame by Aello::IPipeline::updateLightBuffer() from the owning
-// layer's LightSet (see RpgLayer::onRender()'s pushLightsTo() call).
-// dirLightDirectionAndIntensity/dirLightColorAndHasDir are NOT optional
-// (unlike lightSpaceMatrix/pointLightShadowFlags) - updateLightBuffer()
-// unconditionally writes them and throws "Member not found" if a shader's
-// LightBuffer omits them, even though this layer never actually populates
-// LightSet::directional. pointLightShadowFlags IS declared (and used) since
-// shadow sampling needs it; lightSpaceMatrix stays omitted (directional-only,
-// RPG has no directional shadow).
-cbuffer LightBuffer : register(b1)
-{
-    float4 dirLightDirectionAndIntensity;
-    float4 dirLightColorAndHasDir;
-    float4 pointLightPositionsAndIntensity[4];
-    float4 pointLightColorsAndRange[4];
-    float4 pointLightCountAndPad;
-    float4 pointLightShadowFlags;
-};
+#define AELLO_LIGHTBUFFER_STRUCTURED
+#define AELLO_LIGHTBUFFER_HAS_SHADOW_ARRAYS
+#include "Engine/Light.hlsli"
 
-// Simple noise function for color variation
-float noise(float2 uv)
-{
-    return frac(sin(dot(uv, float2(12.9898, 78.233))) * 43758.5453);
-}
-
-// Shared basis for a point light's cubemap shadow lookup - adapted from
-// AelloTest/shaders/lit_shadow_frag.hlsl's own pointShadowSampleBasis(), same
-// technique floor_lit_frag.hlsl's copy uses.
-void pointShadowSampleBasis(float3 worldPos, float3 lightPos, out float3 dir, out float3 tangentDir,
-                            out float3 bitangentDir, out float currentDistance)
-{
-    float3 toFragment = worldPos - lightPos;
-    currentDistance = length(toFragment);
-    dir = toFragment / max(currentDistance, 0.0001);
-
-    float3 up = (abs(dir.y) > 0.99) ? float3(1.0, 0.0, 0.0) : float3(0.0, 1.0, 0.0);
-    tangentDir = normalize(cross(up, dir));
-    bitangentDir = cross(dir, tangentDir);
-}
-
-// Kept as 4 hand-duplicated functions (one per light slot) rather than one
-// parameterized by texture/sampler - per lit_shadow_frag.hlsl's own
-// documented reasoning: this project's shader build folds Texture/Sampler
-// pairs into one combined binding based on usage AT THE CALL SITE, and
-// routing through a function parameter risks breaking that.
-float samplePointShadow0(float3 worldPos, float3 lightPos)
-{
-    float3 dir, tangentDir, bitangentDir;
-    float currentDistance;
-    pointShadowSampleBasis(worldPos, lightPos, dir, tangentDir, bitangentDir, currentDistance);
-
-    float lit = 0.0;
-    float2 offsets[4] = {float2(-1.0, -1.0), float2(1.0, -1.0), float2(-1.0, 1.0), float2(1.0, 1.0)};
-    for (int i = 0; i < 4; ++i) {
-        float3 sampleDir = dir + (tangentDir * offsets[i].x + bitangentDir * offsets[i].y) * 0.02;
-        float storedDistance = PointShadowMap0.Sample(PointShadowMap0Sampler, sampleDir).r;
-        lit += (currentDistance - 0.2) <= storedDistance ? 1.0 : 0.0;
-    }
-    return lit * 0.25;
-}
-
-float samplePointShadow1(float3 worldPos, float3 lightPos)
-{
-    float3 dir, tangentDir, bitangentDir;
-    float currentDistance;
-    pointShadowSampleBasis(worldPos, lightPos, dir, tangentDir, bitangentDir, currentDistance);
-
-    float lit = 0.0;
-    float2 offsets[4] = {float2(-1.0, -1.0), float2(1.0, -1.0), float2(-1.0, 1.0), float2(1.0, 1.0)};
-    for (int i = 0; i < 4; ++i) {
-        float3 sampleDir = dir + (tangentDir * offsets[i].x + bitangentDir * offsets[i].y) * 0.02;
-        float storedDistance = PointShadowMap1.Sample(PointShadowMap1Sampler, sampleDir).r;
-        lit += (currentDistance - 0.2) <= storedDistance ? 1.0 : 0.0;
-    }
-    return lit * 0.25;
-}
-
-float samplePointShadow2(float3 worldPos, float3 lightPos)
-{
-    float3 dir, tangentDir, bitangentDir;
-    float currentDistance;
-    pointShadowSampleBasis(worldPos, lightPos, dir, tangentDir, bitangentDir, currentDistance);
-
-    float lit = 0.0;
-    float2 offsets[4] = {float2(-1.0, -1.0), float2(1.0, -1.0), float2(-1.0, 1.0), float2(1.0, 1.0)};
-    for (int i = 0; i < 4; ++i) {
-        float3 sampleDir = dir + (tangentDir * offsets[i].x + bitangentDir * offsets[i].y) * 0.02;
-        float storedDistance = PointShadowMap2.Sample(PointShadowMap2Sampler, sampleDir).r;
-        lit += (currentDistance - 0.2) <= storedDistance ? 1.0 : 0.0;
-    }
-    return lit * 0.25;
-}
-
-float samplePointShadow3(float3 worldPos, float3 lightPos)
-{
-    float3 dir, tangentDir, bitangentDir;
-    float currentDistance;
-    pointShadowSampleBasis(worldPos, lightPos, dir, tangentDir, bitangentDir, currentDistance);
-
-    float lit = 0.0;
-    float2 offsets[4] = {float2(-1.0, -1.0), float2(1.0, -1.0), float2(-1.0, 1.0), float2(1.0, 1.0)};
-    for (int i = 0; i < 4; ++i) {
-        float3 sampleDir = dir + (tangentDir * offsets[i].x + bitangentDir * offsets[i].y) * 0.02;
-        float storedDistance = PointShadowMap3.Sample(PointShadowMap3Sampler, sampleDir).r;
-        lit += (currentDistance - 0.2) <= storedDistance ? 1.0 : 0.0;
-    }
-    return lit * 0.25;
-}
+#include "Engine/Common.hlsli"
 
 float4 main(PSInput input) : SV_TARGET
 {
     float4 texSample = diffuseTexture.Sample(diffuseSampler, input.uv);
 
-    // Flat ambient floor, slightly cool so the player's warm torchlight
-    // reads as a clear contrast against it - a top-down scene has no
-    // meaningful directional "sun", so lighting is entirely ambient +
-    // point lights, no directional term.
     float3 lighting = float3(0.18, 0.18, 0.22);
 
-    int pointCount = int(pointLightCountAndPad.x);
-    for (int i = 0; i < 4; ++i)
-    {
-        if (i >= pointCount) break;
+    // Billboards have no real geometric normal; approximate with the
+    // camera-facing direction for the shadow bias's slope scaling.
+    float3 normal = normalize(cross(cameraRight, cameraUp));
 
-        float3 lightPos = pointLightPositionsAndIntensity[i].xyz;
-        float intensity = pointLightPositionsAndIntensity[i].w;
-        float3 lightColor = pointLightColorsAndRange[i].rgb;
-        float range = pointLightColorsAndRange[i].a;
+    for (uint i = 0; i < lightCount; ++i) {
+        Light light = LightBuffer[i];
+        if (uint(light.positionOrDirection.w) != AELLO_LIGHT_TYPE_POINT) {
+            continue;
+        }
 
-        // Brightness falloff uses XY-only distance, deliberately NOT full 3D
-        // - lights now sit well above the ground (kLightHeight, needed for
-        // correct shadow-map geometry - see RpgLayer::onAttach()'s own
-        // comment), so a full-3D distance can never go below that height,
-        // making a directly-lit spot dimmer everywhere once the light was
-        // raised for shadow-quality reasons (a torch right above the player
-        // read as barely lit at all). Shadow OCCLUSION genuinely needs true
-        // 3D distance (see samplePointShadowN() below, unrelated to this) -
-        // only the stylized "how bright" falloff reverts to the simpler,
-        // flatter 2D-game feel this had before real shadows existed.
+        float3 lightPos = light.positionOrDirection.xyz;
+
+        // Brightness falloff uses XY-only distance - lights sit above the
+        // ground, so a full-3D distance would dim a directly-lit spot.
         float dist = length(lightPos.xy - input.worldPos.xy);
-        float atten = saturate(1.0 - dist / max(range, 0.0001));
+        float atten = saturate(1.0 - dist / max(light.radius, 0.0001));
         atten *= atten;
 
-        float shadow = 1.0;
-        if (i == 0 && pointLightShadowFlags.x > 0.5) shadow = samplePointShadow0(input.worldPos, lightPos);
-        else if (i == 1 && pointLightShadowFlags.y > 0.5) shadow = samplePointShadow1(input.worldPos, lightPos);
-        else if (i == 2 && pointLightShadowFlags.z > 0.5) shadow = samplePointShadow2(input.worldPos, lightPos);
-        else if (i == 3 && pointLightShadowFlags.w > 0.5) shadow = samplePointShadow3(input.worldPos, lightPos);
+        float shadow = sampleCubeShadow(light.shadowIndex, input.worldPos, lightPos, normal);
 
-        lighting += shadow * lightColor * intensity * atten;
+        lighting += shadow * light.color.rgb * light.intensity * atten;
     }
 
-    float variation = noise(input.uv * 5.0) * 0.08 + noise(input.uv * 20.0) * 0.02;
+    float variation = noise(input.uv * 5.0) * 0.08 +
+                      noise(input.localUV * 20.0) * (0.02 + input.glowIntensity * 0.005);
     float3 variedColor = input.color * texSample.rgb * (0.95 + variation) * lighting;
     return float4(variedColor, texSample.a);
 }

@@ -24,6 +24,7 @@
 #include <Aello/Event/KeyboardEvent.hpp>
 #include <Aello/Platform/Vulkan/VulkanOrthographicCamera.hpp>
 #include <Aello/Renderer/IRenderTarget.hpp>
+#include <Aello/Renderer/LightRegistry.hpp>
 #include <Aello/Renderer/Renderables/ScreenTextLabel.hpp>
 #include <Aello/Resource/IAudioAsset.hpp>
 #include <Aello/Resource/IFontAsset.hpp>
@@ -135,8 +136,8 @@ private:
     std::shared_ptr<IPipeline> mSpritePipeline;
     std::shared_ptr<IPipeline> mFloorPipeline;
 
-    std::array<std::shared_ptr<IRenderTarget>, ceMaxPointLights> mPointShadowMaps;
-    std::array<std::shared_ptr<IPipeline>, ceMaxPointLights> mPointShadowCastPipelines;
+    std::unique_ptr<LightRegistry> mLightRegistry;
+    std::vector<std::shared_ptr<IPipeline>> mShadowCubeCastPipelines;
 
     std::vector<std::unique_ptr<RSprite>> mFloorSprites;
     std::vector<std::unique_ptr<RSprite>> mBorderWalls;
@@ -158,6 +159,12 @@ private:
     std::vector<std::unique_ptr<Npc>> mNpcs;
     /// @brief Index-aligned with mNpcs (Guard=0, Merchant=1)
     std::vector<std::unique_ptr<RShadowCasterBox>> mNpcShadowCasters;
+
+    /// @brief Identity-compared in onShadowPass() to skip a light's own
+    ///        nearby actor's self-shadow
+    std::shared_ptr<PointLight> mPlayerTorch;
+    std::shared_ptr<PointLight> mMerchantTorch;
+    std::shared_ptr<PointLight> mGuardTorch;
 
     std::vector<std::unique_ptr<Enemy>> mEnemies;
 

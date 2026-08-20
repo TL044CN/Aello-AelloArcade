@@ -41,10 +41,13 @@ private:
     float mRotationSpeed = 0.0f;
 
 public:
-    /// @param speed Base speed for reset()'s launch velocity and
-    ///              bounceOffPaddle()'s steering
-    Ball(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasAsset> atlasAsset, const UVRect& uvRect,
-         const glm::vec2& center, const glm::vec2& size, const glm::vec3& color, float speed);
+    /// @param speed Base speed for reset()'s launch velocity and bounceOffPaddle()'s steering
+    Ball(
+        std::shared_ptr<IPipeline> pipeline,
+        std::shared_ptr<ITextureAtlasAsset> atlasAsset, 
+        const UVRect& uvRect, const glm::vec2& center,
+        const glm::vec2& size, const glm::vec3& color, float speed
+    );
 
     /// @brief Register this ball's collider/rigidbody entity in `world`
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);

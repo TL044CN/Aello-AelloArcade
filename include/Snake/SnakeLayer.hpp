@@ -337,7 +337,7 @@ public:
 
     void onRender(IRenderer& renderer) override {
         mPipeline->bind(renderer);
-        pushCameraTo(*mPipeline);
+        pushCameraTo(*mPipeline, renderer);
         size_t count = std::min(mSnake.size(), mSegments.size());
         for (size_t i = 0; i < count; ++i) {
             mSegments[i]->onRender(*mPipeline);
@@ -346,7 +346,7 @@ public:
         mPipeline->unbind(renderer);
 
         mParticlePipeline->bind(renderer);
-        pushCameraTo(*mParticlePipeline);
+        pushCameraTo(*mParticlePipeline, renderer);
         mParticleBursts.render(*mParticlePipeline);
         mParticlePipeline->unbind(renderer);
 

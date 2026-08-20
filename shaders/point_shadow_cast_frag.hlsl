@@ -4,20 +4,17 @@ struct PSInput
     float3 worldPos : TEXCOORD0;
 };
 
-// Must match point_shadow_cast_vert.hlsl's declaration exactly - the engine only
-// validates push-constant size across stages, not member-by-member, so both stages'
-// declarations have to agree by construction.
+// Must match point_shadow_cast_vert.hlsl's declaration exactly.
 [[vk::push_constant]]
 cbuffer PointShadowPushConstants
 {
     column_major float4x4 faceViewProj;
     float3 lightPosition;
+    #include "Engine/PerObject.hlsli"
 };
 
-// Writes linear distance from the light to this fragment, not raw device depth -
-// hardware cubemap sampling picks a face and doesn't reconstruct per-face-relative
-// depth across face boundaries, so the main pass needs a face-agnostic comparable
-// value instead.
+// Writes linear distance from the light, not raw device depth - hardware
+// cubemap sampling can't reconstruct per-face-relative depth.
 float4 main(PSInput input) : SV_TARGET
 {
     float distance = length(input.worldPos - lightPosition);

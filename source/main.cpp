@@ -103,11 +103,6 @@ void MyApp::onInit() {
     mLayers.push_back(merchantShopWindow.releaseLayer());
 
 #if AELLO_DEBUG_BUILD
-    // F2 debug menu - see Aello_GUI/Debug/DebugMenuLayer.hpp. Pushed last so
-    // it (and the inspector windows below it) get first refusal on input.
-    // previewLayer must be pushed to mLayers before previewWindow below, so
-    // it's onAttach()'d first - previewWindow's viewport widget binds
-    // previewLayer's render target texture during its own onAttach().
     auto previewLayer = std::make_unique<Aello::GUI::AssetPreviewLayer>(360, 300, *mResourceManager);
     Aello::GUI::AssetPreviewLayer& previewLayerRef = *previewLayer;
     Aello::GUI::AssetPreviewWindow previewWindow(width, height, hudFont, previewLayerRef);

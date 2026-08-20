@@ -71,8 +71,6 @@ void Ball::bounceOffPaddle(Aello::Physics::PhysicsWorld& world, float paddleCent
 
     float offset = (ballX - paddleCenterX) / paddleHalfWidth;
     body.velocity.x = offset * mSpeed * 0.8f;
-    // Force y upward - an edge hit can resolve on the x axis only, leaving the
-    // ball still falling.
     body.velocity.y = std::abs(body.velocity.y);
     mRotationSpeed = 5.0f + std::abs(offset) * 8.0f;
 }

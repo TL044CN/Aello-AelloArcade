@@ -32,9 +32,6 @@ void Player::attachEntity(IRenderer& renderer, Aello::Physics::Registry& registr
     mEntity = registry.create();
     registry.emplace<Actor>(mEntity, std::string("Player"));
     registry.emplace<SpriteRef>(mEntity, this);
-    // No InputAction here: it needs an IPipeline&, which Player doesn't own a
-    // reference to outside of RSprite's own private one - RpgLayer attaches
-    // it after this call instead, the same way it attaches Merchant onto Npc.
 }
 
 bool Player::onKeyboard(const KeyboardEvent& event, IPipeline& pipeline) {

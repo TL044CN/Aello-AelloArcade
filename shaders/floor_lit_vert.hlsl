@@ -26,30 +26,32 @@ struct VSOutput
     float3 tangent : TEXCOORD5;
 };
 
-// Reserved engine convention: set=0, binding=0 must be named "CameraBuffer" -
-// the engine fills it in automatically once per frame from the active ICamera
-// (see Aello::IPipeline::updateCameraBuffer). cameraRight/cameraUp are included
-// pre-derived so billboard shaders don't need to re-derive them from view by hand.
-cbuffer CameraBuffer : register(b0)
+// Must declare the identical CameraBuffer layout as floor_lit_frag.hlsl.
+#define AELLO_PERFRAME_HAS_LIGHT_COUNT
+#include "Engine/PerFrame.hlsli"
+
+[[vk::push_constant]]
+cbuffer PerObjectConstants
 {
-    column_major float4x4 view;
-    column_major float4x4 proj;
-    float3 cameraRight;
-    float _padRight;
-    float3 cameraUp;
-    float _padUp;
+    #include "Engine/PerObject.hlsli"
 };
 
 VSOutput main(VSInput input)
 {
     VSOutput output;
-    output.position = mul(proj, mul(view, float4(input.position, 1.0)));
+    float3 worldPos = mul(worldMatrix, float4(input.position, 1.0)).xyz;
+    output.position = mul(proj, mul(view, float4(worldPos, 1.0)));
     output.color = input.color;
     output.uv = input.uv;
     output.glowIntensity = input.glowIntensity;
     output.localUV = input.localUV;
-    output.worldPos = input.position;
-    output.normal = float3(0.0, 0.0, 1.0);
-    output.tangent = float3(1.0, 0.0, 0.0);
+    output.worldPos = worldPos;
+    // Normal/tangent are fixed local-space constants for a flat floor tile
+    // (see VSOutput's own comment) - rotated by worldMatrix's upper 3x3 so a
+    // rotated tile still lights correctly, same as any rotation-only rigid
+    // transform (no non-uniform scale in worldMatrix, so no inverse-transpose
+    // is needed).
+    output.normal = normalize(mul((float3x3)worldMatrix, float3(0.0, 0.0, 1.0)));
+    output.tangent = normalize(mul((float3x3)worldMatrix, float3(1.0, 0.0, 0.0)));
     return output;
 }

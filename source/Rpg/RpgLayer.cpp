@@ -53,7 +53,10 @@ void RpgLayer::reset() {
     if (mPlayer && mSpritePipeline) mPlayer->reset(*mSpritePipeline, startPosition);
     if (mOrthoCamera) updateCamera(startPosition);
     LightSet* lights = getLights();
-    if (lights && not lights->points.empty()) lights->points[0].position = glm::vec3(startPosition, ceLightHeight);
+    if (lights) {
+        auto points = lights->pointLights();
+        if (not points.empty()) points[0]->position = glm::vec3(startPosition, ceLightHeight);
+    }
     if (mPlayerShadowCaster) mPlayerShadowCaster->setCenter(startPosition);
     mInteractionMessage.clear();
 }
@@ -171,13 +174,13 @@ void RpgLayer::spawnEnemy(IRenderer& renderer, const glm::vec2& spawnPoint) {
         mSpritePipeline, spawnPoint, glm::vec2(ceCellSize * 0.8f), mSpriteAtlas->getAnimation("orc.idle"),
         mSpriteAtlas->getAnimation("orc.walk"), mSpriteAtlas->getAnimation("orc.attack01"),
         mSpriteAtlas->getAnimation("orc.hurt"), mSpriteAtlas->getAnimation("orc.death"));
-    enemy->attachEntity(renderer, mRegistry, mPointShadowCastPipelines[0], ceActorCasterFootprint, ceActorCasterHeight,
+    enemy->attachEntity(renderer, mRegistry, mShadowCubeCastPipelines[0], ceActorCasterFootprint, ceActorCasterHeight,
                         ceEnemyMaxHealth);
     mEnemies.push_back(std::move(enemy));
 }
 
 std::unique_ptr<RShadowCasterBox> RpgLayer::makeActorShadowCaster(IRenderer& renderer, const glm::vec2& center) {
-    auto caster = std::make_unique<RShadowCasterBox>(mPointShadowCastPipelines[0], center, ceActorCasterFootprint,
+    auto caster = std::make_unique<RShadowCasterBox>(mShadowCubeCastPipelines[0], center, ceActorCasterFootprint,
                                                      ceActorCasterHeight);
     caster->onInit(renderer);
     return caster;
@@ -229,31 +232,38 @@ void RpgLayer::onAttach(IRenderer& renderer) {
     updateCamera(cellCenter(cePlayerStartCell));
 
     auto lights = std::make_shared<LightSet>();
-    PointLight torch;
-    torch.position = glm::vec3(cellCenter(cePlayerStartCell), ceLightHeight);
-    torch.color = glm::vec3(1.0f, 0.85f, 0.55f);
-    torch.intensity = 1.8f;
-    torch.range = 5.5f * ceCellSize;
-    torch.castsShadow = true;
-    lights->points.push_back(torch);
+    auto torch = std::make_shared<PointLight>();
+    torch->position = glm::vec3(cellCenter(cePlayerStartCell), ceLightHeight);
+    torch->color = glm::vec3(1.0f, 0.85f, 0.55f);
+    torch->intensity = 1.8f;
+    torch->range = 5.5f * ceCellSize;
+    torch->castsShadow = true;
+    mPlayerTorch = torch;
+    lights->lights.push_back(torch);
 
-    PointLight merchantTorch;
-    merchantTorch.position = glm::vec3(cellCenter(glm::ivec2(4, 9)), ceLightHeight);
-    merchantTorch.color = glm::vec3(1.0f, 0.75f, 0.4f);
-    merchantTorch.intensity = 1.1f;
-    merchantTorch.range = 4.5f * ceCellSize;
-    merchantTorch.castsShadow = true;
-    lights->points.push_back(merchantTorch);
+    auto merchantTorch = std::make_shared<PointLight>();
+    merchantTorch->position = glm::vec3(cellCenter(glm::ivec2(4, 9)), ceLightHeight);
+    merchantTorch->color = glm::vec3(1.0f, 0.75f, 0.4f);
+    merchantTorch->intensity = 1.1f;
+    merchantTorch->range = 4.5f * ceCellSize;
+    merchantTorch->castsShadow = true;
+    mMerchantTorch = merchantTorch;
+    lights->lights.push_back(merchantTorch);
 
-    PointLight guardTorch;
-    guardTorch.position = glm::vec3(cellCenter(glm::ivec2(12, 8)), ceLightHeight);
-    guardTorch.color = glm::vec3(1.0f, 0.75f, 0.4f);
-    guardTorch.intensity = 1.1f;
-    guardTorch.range = 4.5f * ceCellSize;
-    guardTorch.castsShadow = true;
-    lights->points.push_back(guardTorch);
+    auto guardTorch = std::make_shared<PointLight>();
+    guardTorch->position = glm::vec3(cellCenter(glm::ivec2(12, 8)), ceLightHeight);
+    guardTorch->color = glm::vec3(1.0f, 0.75f, 0.4f);
+    guardTorch->intensity = 1.1f;
+    guardTorch->range = 4.5f * ceCellSize;
+    guardTorch->castsShadow = true;
+    mGuardTorch = guardTorch;
+    lights->lights.push_back(guardTorch);
 
     setLights(std::move(lights));
+
+    mLightRegistry = std::make_unique<LightRegistry>(renderer);
+    mLightRegistry->bindShadowArraysTo(*mSpritePipeline);
+    mLightRegistry->bindShadowArraysTo(*mFloorPipeline);
 
     auto pointShadowCastVertexShader =
         renderer.loadShader(IShader::Stage::Vertex, "shaders/point_shadow_cast_vert.spv");
@@ -261,13 +271,10 @@ void RpgLayer::onAttach(IRenderer& renderer) {
         renderer.loadShader(IShader::Stage::Fragment, "shaders/point_shadow_cast_frag.spv");
     auto pointShadowCastDesc =
         Aello::PipelineDesc{}.withShader(pointShadowCastVertexShader).withShader(pointShadowCastFragmentShader);
-    for (size_t i = 0; i < ceMaxPointLights; ++i) {
-        mPointShadowMaps[i] = renderer.createPointShadowMap();
-        mPointShadowCastPipelines[i] = renderer.createOffscreenPipeline(pointShadowCastDesc, *mPointShadowMaps[i]);
-
-        std::string bindingName = "PointShadowMap" + std::to_string(i);
-        mSpritePipeline->bindTexture(bindingName, mPointShadowMaps[i]->getTexture());
-        mFloorPipeline->bindTexture(bindingName, mPointShadowMaps[i]->getTexture());
+    mShadowCubeCastPipelines.resize(mLightRegistry->maxShadowCube());
+    for (uint32_t i = 0; i < mLightRegistry->maxShadowCube(); ++i) {
+        mShadowCubeCastPipelines[i] =
+            renderer.createOffscreenPipeline(pointShadowCastDesc, *mLightRegistry->shadowCubeTarget(i));
     }
 
     UVRect floorUV = mFloorAtlas->getRegion("cobble.floor");
@@ -318,7 +325,7 @@ void RpgLayer::onAttach(IRenderer& renderer) {
             crate->onInit(renderer);
             mObstacleSprites.push_back(std::move(crate));
 
-            auto caster = std::make_unique<RShadowCasterBox>(mPointShadowCastPipelines[0], cellCenter(obstacle.cell),
+            auto caster = std::make_unique<RShadowCasterBox>(mShadowCubeCastPipelines[0], cellCenter(obstacle.cell),
                                                              ceCrateCasterFootprint, ceCrateCasterHeight);
             caster->onInit(renderer);
             mObstacleShadowCasters.push_back(std::move(caster));
@@ -445,33 +452,34 @@ void RpgLayer::onShadowPass(IRenderer& renderer) {
     LightSet* lights = getLights();
     if (not lights) return;
 
-    size_t pointCount = lights->points.size() < ceMaxPointLights ? lights->points.size() : ceMaxPointLights;
-    for (size_t i = 0; i < pointCount; ++i) {
-        const PointLight& light = lights->points[i];
-        if (not light.castsShadow) continue;
+    auto activeShadows = mLightRegistry->cullAndAssignShadows(*lights, getCamera()->getPosition());
 
-        bool skipPlayer = (i == 0);
-        int skipNpcIndex = (i == 1) ? 1 : (i == 2) ? 0 : -1;
+    for (const auto& active : activeShadows) {
+        const auto& light = static_cast<const PointLight&>(*active.light);
+
+        bool skipPlayer = (active.light == mPlayerTorch);
+        int skipNpcIndex = (active.light == mMerchantTorch) ? 1 : (active.light == mGuardTorch) ? 0 : -1;
 
         auto faceMatrices = computeFaceViewProjMatrices(light);
+        auto& pipeline = mShadowCubeCastPipelines[active.shadowIndex];
         for (uint32_t face = 0; face < 6; ++face) {
-            renderer.beginOffscreenPass(*mPointShadowMaps[i], face);
-            mPointShadowCastPipelines[i]->bind(renderer);
-            mPointShadowCastPipelines[i]->setPushConstant<glm::mat4>("faceViewProj", faceMatrices[face]);
-            mPointShadowCastPipelines[i]->setPushConstant<glm::vec3>("lightPosition", light.position);
-            mPointShadowCastPipelines[i]->pushConstants();
+            renderer.beginOffscreenPass(*active.target, face);
+            pipeline->bind(renderer);
+            pipeline->setPushConstant<glm::mat4>("faceViewProj", faceMatrices[face]);
+            pipeline->setPushConstant<glm::vec3>("lightPosition", light.position);
+            pipeline->pushConstants();
 
-            if (not skipPlayer) mPlayerShadowCaster->onShadowPass(*mPointShadowCastPipelines[i]);
+            if (not skipPlayer) mPlayerShadowCaster->onShadowPass(*pipeline);
             for (size_t n = 0; n < mNpcShadowCasters.size(); ++n) {
                 if (static_cast<int>(n) == skipNpcIndex) continue;
-                mNpcShadowCasters[n]->onShadowPass(*mPointShadowCastPipelines[i]);
+                mNpcShadowCasters[n]->onShadowPass(*pipeline);
             }
             for (auto& caster : mObstacleShadowCasters)
-                caster->onShadowPass(*mPointShadowCastPipelines[i]);
+                caster->onShadowPass(*pipeline);
             for (auto& enemy : mEnemies)
-                enemy->onShadowPass(*mPointShadowCastPipelines[i]);
+                enemy->onShadowPass(*pipeline);
 
-            mPointShadowCastPipelines[i]->unbind(renderer);
+            pipeline->unbind(renderer);
             renderer.endOffscreenPass();
         }
     }
@@ -479,7 +487,7 @@ void RpgLayer::onShadowPass(IRenderer& renderer) {
 
 void RpgLayer::onRender(IRenderer& renderer) {
     mFloorPipeline->bind(renderer);
-    pushCameraTo(*mFloorPipeline);
+    pushCameraTo(*mFloorPipeline, renderer);
     pushLightsTo(*mFloorPipeline);
     for (auto& tile : mFloorSprites)
         tile->onRender(*mFloorPipeline);
@@ -488,7 +496,7 @@ void RpgLayer::onRender(IRenderer& renderer) {
     mFloorPipeline->unbind(renderer);
 
     mSpritePipeline->bind(renderer);
-    pushCameraTo(*mSpritePipeline);
+    pushCameraTo(*mSpritePipeline, renderer);
     pushLightsTo(*mSpritePipeline);
     for (auto& obstacle : mObstacleSprites)
         obstacle->onRender(*mSpritePipeline);
@@ -522,8 +530,10 @@ void RpgLayer::onUpdate(float deltaTime, IRenderer& renderer) {
     updateCamera(mPlayer->getCenter());
 
     LightSet* lights = getLights();
-    if (lights && not lights->points.empty())
-        lights->points[0].position = glm::vec3(mPlayer->getCenter(), ceLightHeight);
+    if (lights) {
+        auto points = lights->pointLights();
+        if (not points.empty()) points[0]->position = glm::vec3(mPlayer->getCenter(), ceLightHeight);
+    }
     mPlayerShadowCaster->setCenter(mPlayer->getCenter());
 
     for (size_t i = 0; i < mProjectiles.size();) {
@@ -539,8 +549,6 @@ void RpgLayer::onUpdate(float deltaTime, IRenderer& renderer) {
         }
     }
 
-    // AI update and death/despawn handling share one pass - each Enemy method
-    // already no-ops based on its own alive/dead state.
     auto blocked = [this](const glm::vec2& pos) {
         return collidesAt(pos);
     };
