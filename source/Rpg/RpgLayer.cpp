@@ -224,6 +224,8 @@ void RpgLayer::onAttach(IRenderer& renderer) {
                      "cobble.floor");
     assertSameRegion(mFloorAtlas->getRegion("cobble.wall"), mFloorNormalAtlas->getRegion("cobble.wall"), "cobble.wall");
 
+    mFloorNormalMap = mFloorNormalAtlas->instantiate(*mFloorPipeline, "NormalMap", ITexture::Filter::Nearest);
+
     float viewportWidth = ceViewportCols * ceCellSize;
     float viewportHeight = ceViewportRows * ceCellSize;
     mOrthoCamera = std::make_shared<VulkanOrthographicCamera>(0.0f, viewportWidth, 0.0f, viewportHeight, 0.1f, 10.0f);

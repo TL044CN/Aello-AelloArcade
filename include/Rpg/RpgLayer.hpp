@@ -135,6 +135,7 @@ private:
     MaterialInstance mFloorMaterial;
     std::shared_ptr<IPipeline> mSpritePipeline;
     std::shared_ptr<IPipeline> mFloorPipeline;
+    std::unique_ptr<ITexture> mFloorNormalMap;
 
     std::unique_ptr<LightRegistry> mLightRegistry;
     std::vector<std::shared_ptr<IPipeline>> mShadowCubeCastPipelines;
