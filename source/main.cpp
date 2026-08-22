@@ -103,15 +103,20 @@ void MyApp::onInit() {
     mLayers.push_back(merchantShopWindow.releaseLayer());
 
 #if AELLO_DEBUG_BUILD
+    // A dedicated, smaller font for the debug menu - matches AelloTest's own convention
+    // (see its main.cpp's debugFont) rather than reusing the much larger in-game hudFont,
+    // which made every debug window's dense list/label UI oversized.
+    auto debugFont = mResourceManager->load<Aello::IFontAsset>("fonts/DejaVuSans.ttf", 14);
+
     auto previewLayer = std::make_unique<Aello::GUI::AssetPreviewLayer>(360, 300, *mResourceManager);
     Aello::GUI::AssetPreviewLayer& previewLayerRef = *previewLayer;
-    Aello::GUI::AssetPreviewWindow previewWindow(width, height, hudFont, previewLayerRef);
+    Aello::GUI::AssetPreviewWindow previewWindow(width, height, debugFont, previewLayerRef);
     Aello::GUI::IWidget* previewPanel = previewWindow.getRoot();
 
-    Aello::GUI::LogWindow logWindow(width, height, hudFont);
-    Aello::GUI::SpriteDebugWindow spriteWindow(width, height, hudFont);
-    Aello::GUI::MaterialDebugWindow materialWindow(width, height, hudFont, *mResourceManager, renderer, previewLayerRef,
-                                                   previewPanel);
+    Aello::GUI::LogWindow logWindow(width, height, debugFont);
+    Aello::GUI::SpriteDebugWindow spriteWindow(width, height, debugFont);
+    Aello::GUI::MaterialDebugWindow materialWindow(width, height, debugFont, *mResourceManager, renderer,
+                                                   previewLayerRef, previewPanel);
     Aello::GUI::IWidget* logPanel = logWindow.getRoot();
     Aello::GUI::IWidget* spritePanel = spriteWindow.getRoot();
     Aello::GUI::IWidget* materialPanel = materialWindow.getRoot();
@@ -122,7 +127,7 @@ void MyApp::onInit() {
     mLayers.push_back(materialWindow.releaseLayer());
     mLayers.push_back(previewWindow.releaseLayer());
     mLayers.push_back(
-        std::make_unique<Aello::GUI::DebugMenuLayer>(width, height, hudFont, logPanel, spritePanel, materialPanel));
+        std::make_unique<Aello::GUI::DebugMenuLayer>(width, height, debugFont, logPanel, spritePanel, materialPanel));
 #endif
 
     for (const auto& layer : mLayers) {
