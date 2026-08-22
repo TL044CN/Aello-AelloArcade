@@ -27,7 +27,7 @@ Player::Player(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtla
       mProjectileAttackIndex(projectileAttackIndex), mProjectileFireFrame(projectileFireFrame),
       mOnFireProjectile(std::move(onFireProjectile)), mOnMeleeAttack(std::move(onMeleeAttack)) {}
 
-void Player::attachEntity(IRenderer& renderer, Aello::Physics::Registry& registry) {
+void Player::attachEntity(IRenderer& renderer, Aello::Registry& registry) {
     onInit(renderer);
     mEntity = registry.create();
     registry.emplace<Actor>(mEntity, std::string("Player"));
@@ -162,7 +162,7 @@ void Player::reset(IPipeline& pipeline, const glm::vec2& position) {
         playAnimation(pipeline, mIdleAnim.frames, mIdleAnim.frameDuration, mIdleAnim.loop);
 }
 
-Aello::Physics::Entity Player::entity() const {
+Aello::Entity Player::entity() const {
     return mEntity;
 }
 

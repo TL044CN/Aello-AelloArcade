@@ -17,8 +17,8 @@
 #include <Aello/Renderer/IPipeline.hpp>
 #include <Aello/Resource/ITextureAtlasAsset.hpp>
 
-#include <Aello_Physics/ECS/Entity.hpp>
-#include <Aello_Physics/ECS/Registry.hpp>
+#include <Aello/ECS/Entity.hpp>
+#include <Aello/ECS/Registry.hpp>
 
 #include <glm/glm.hpp>
 
@@ -37,7 +37,7 @@ public:
     enum class AnimState { Idle, Walk, Attack };
 
 private:
-    Aello::Physics::Entity mEntity;
+    Aello::Entity mEntity;
     float mMoveSpeed;
 
     bool mMoveLeftHeld = false;
@@ -87,7 +87,7 @@ public:
 
     /// @brief Build this player's sprite and register its Actor/SpriteRef/
     ///        InputAction components in `registry`
-    void attachEntity(IRenderer& renderer, Aello::Physics::Registry& registry);
+    void attachEntity(IRenderer& renderer, Aello::Registry& registry);
 
     /// @brief Movement (held/released) and attack (press)
     bool onKeyboard(const KeyboardEvent& event, IPipeline& pipeline);
@@ -102,7 +102,7 @@ public:
     ///        attack-cycle state cleared - for a fresh round
     void reset(IPipeline& pipeline, const glm::vec2& position);
 
-    Aello::Physics::Entity entity() const;
+    Aello::Entity entity() const;
     bool facingLeft() const;
 };
 

@@ -21,7 +21,7 @@ Paddle::Paddle(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtla
     : RSprite(std::move(pipeline), center, size, std::move(atlasAsset), uvRect, color), mSpeed(speed),
       mWorldWidth(worldWidth), mY(center.y) {}
 
-Aello::Physics::Entity Paddle::entity() const {
+Aello::Entity Paddle::entity() const {
     return mEntity;
 }
 

@@ -21,7 +21,7 @@ Npc::Npc(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasAsset
     : RSprite(std::move(pipeline), center, size, std::move(atlasAsset), uvRect, color), mCell(cell),
       mName(std::move(name)) {}
 
-void Npc::attachEntity(IRenderer& renderer, Aello::Physics::Registry& registry) {
+void Npc::attachEntity(IRenderer& renderer, Aello::Registry& registry) {
     onInit(renderer);
 
     mEntity = registry.create();
@@ -30,7 +30,7 @@ void Npc::attachEntity(IRenderer& renderer, Aello::Physics::Registry& registry) 
     registry.emplace<SpriteRef>(mEntity, this);
 }
 
-Aello::Physics::Entity Npc::entity() const {
+Aello::Entity Npc::entity() const {
     return mEntity;
 }
 

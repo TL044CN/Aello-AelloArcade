@@ -19,8 +19,8 @@
 #include <Aello_Physics/Components/Colliders.hpp>
 #include <Aello_Physics/Components/RigidBody.hpp>
 #include <Aello_Physics/Components/Transform.hpp>
-#include <Aello_Physics/ECS/Entity.hpp>
-#include <Aello_Physics/ECS/IComponent.hpp>
+#include <Aello/ECS/Entity.hpp>
+#include <Aello/ECS/IComponent.hpp>
 #include <Aello_Physics/PhysicsWorld.hpp>
 
 #include <glm/glm.hpp>
@@ -32,7 +32,7 @@
 namespace Aello::Breakout {
 
 /// @brief Points a physics Entity back at the Brick that owns it
-struct BrickRef : Aello::Physics::IComponent {
+struct BrickRef : Aello::IComponent {
     class Brick* brick = nullptr;
 };
 
@@ -44,7 +44,7 @@ private:
     uint8_t mCurrentHits;
     glm::vec3 mBaseColor;
 
-    Aello::Physics::Entity mEntity;
+    Aello::Entity mEntity;
     std::function<void(Brick&)> mOnBreakCallback;
 
 public:
@@ -57,7 +57,7 @@ public:
     /// @brief Register this brick's collider/rigidbody entity in `world`
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
 
-    Aello::Physics::Entity entity() const;
+    Aello::Entity entity() const;
     uint8_t maxHits() const;
     uint8_t currentHits() const;
     bool isAlive() const;

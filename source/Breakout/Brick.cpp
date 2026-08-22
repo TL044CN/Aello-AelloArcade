@@ -19,7 +19,7 @@ Brick::Brick(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasA
     : RSprite(std::move(pipeline), center, size, std::move(atlasAsset), stateUVs[0], baseColor),
       mStateUVs(std::move(stateUVs)), mMaxHits(maxHits), mCurrentHits(maxHits), mBaseColor(baseColor) {}
 
-Aello::Physics::Entity Brick::entity() const {
+Aello::Entity Brick::entity() const {
     return mEntity;
 }
 

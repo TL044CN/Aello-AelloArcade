@@ -20,7 +20,7 @@
 #include <Aello_Physics/Components/RenderSync.hpp>
 #include <Aello_Physics/Components/RigidBody.hpp>
 #include <Aello_Physics/Components/Transform.hpp>
-#include <Aello_Physics/ECS/Entity.hpp>
+#include <Aello/ECS/Entity.hpp>
 #include <Aello_Physics/PhysicsWorld.hpp>
 
 #include <glm/glm.hpp>
@@ -35,7 +35,7 @@ namespace Aello::Breakout {
 class Ball : public Aello::RSprite {
 private:
     std::shared_ptr<IPipeline> mPipeline;
-    Aello::Physics::Entity mEntity;
+    Aello::Entity mEntity;
     float mSpeed;
     float mRotation = 0.0f;
     float mRotationSpeed = 0.0f;
@@ -52,7 +52,7 @@ public:
     /// @brief Register this ball's collider/rigidbody entity in `world`
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
 
-    Aello::Physics::Entity entity() const;
+    Aello::Entity entity() const;
 
     /// @brief Reposition just above the paddle with a fixed launch velocity/spin
     void reset(Aello::Physics::PhysicsWorld& world, float paddleCenterX, float paddleTopY);

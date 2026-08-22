@@ -34,7 +34,7 @@
 
 #include <Aello_GUI/Core/IWidget.hpp>
 
-#include <Aello_Physics/ECS/Registry.hpp>
+#include <Aello/ECS/Registry.hpp>
 
 #include <glm/glm.hpp>
 
@@ -151,7 +151,7 @@ private:
     std::vector<std::unique_ptr<RSprite>> mObstacleSprites;
     std::vector<std::unique_ptr<RShadowCasterBox>> mObstacleShadowCasters;
 
-    Aello::Physics::Registry mRegistry;
+    Aello::Registry mRegistry;
 
     std::unique_ptr<Player> mPlayer;
     std::unique_ptr<RShadowCasterBox> mPlayerShadowCaster;
@@ -170,7 +170,7 @@ private:
     std::vector<std::unique_ptr<Enemy>> mEnemies;
 
     /// @brief The NPC entity the player is currently adjacent to, or null
-    Aello::Physics::Entity mAdjacentEntity;
+    Aello::Entity mAdjacentEntity;
     std::string mInteractionMessage;
 
     std::unique_ptr<ScreenTextLabel> mHud;
@@ -185,7 +185,7 @@ private:
     bool isObstacle(const glm::ivec2& cell) const;
     std::string wallRegionFor(const glm::ivec2& cell) const;
     bool collidesAt(const glm::vec2& pos) const;
-    Aello::Physics::Entity adjacentEntity() const;
+    Aello::Entity adjacentEntity() const;
 
     /// @brief Nearest Enemy::canBeTargeted() enemy within `radius` of `from`
     Enemy* nearestLivingEnemy(const glm::vec2& from, float radius);

@@ -16,8 +16,8 @@
 #include <Aello/Renderer/IPipeline.hpp>
 #include <Aello/Renderer/UVRect.hpp>
 
-#include <Aello_Physics/ECS/Entity.hpp>
-#include <Aello_Physics/ECS/Registry.hpp>
+#include <Aello/ECS/Entity.hpp>
+#include <Aello/ECS/Registry.hpp>
 
 #include <glm/glm.hpp>
 
@@ -28,7 +28,7 @@ namespace Aello {
 /// @brief A grid-locked, static NPC
 class Npc : public Aello::RSprite {
 protected:
-    Aello::Physics::Entity mEntity;
+    Aello::Entity mEntity;
     glm::ivec2 mCell;
     std::string mName;
 
@@ -38,9 +38,9 @@ public:
         const glm::vec3& color = glm::vec3(1.0f));
 
     /// @brief Registers GridPosition/Actor/SpriteRef components in `registry`
-    void attachEntity(IRenderer& renderer, Aello::Physics::Registry& registry);
+    void attachEntity(IRenderer& renderer, Aello::Registry& registry);
 
-    Aello::Physics::Entity entity() const;
+    Aello::Entity entity() const;
     const glm::ivec2& cell() const;
     const std::string& name() const;
 };

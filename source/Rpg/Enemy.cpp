@@ -78,7 +78,7 @@ glm::vec2 Enemy::pickRoamTarget(const glm::vec2& origin, float roamRadius, std::
     return origin;
 }
 
-void Enemy::attachEntity(IRenderer& renderer, Aello::Physics::Registry& registry,
+void Enemy::attachEntity(IRenderer& renderer, Aello::Registry& registry,
                          std::shared_ptr<IPipeline> shadowCastPipeline, const glm::vec2& casterFootprint,
                          float casterHeight, int maxHealth) {
     onInit(renderer);
@@ -284,7 +284,7 @@ bool Enemy::isVisible() const {
     return mVisible;
 }
 
-Aello::Physics::Entity Enemy::entity() const {
+Aello::Entity Enemy::entity() const {
     return mEntity;
 }
 

@@ -129,8 +129,8 @@ bool RpgLayer::collidesAt(const glm::vec2& pos) const {
     return false;
 }
 
-Aello::Physics::Entity RpgLayer::adjacentEntity() const {
-    Aello::Physics::Entity nearest;
+Aello::Entity RpgLayer::adjacentEntity() const {
+    Aello::Entity nearest;
     float nearestDist = ceInteractRadius;
     for (const auto& npc : mNpcs) {
         float dist = glm::distance(mPlayer->getCenter(), cellCenter(npc->cell()));
@@ -353,8 +353,6 @@ void RpgLayer::onAttach(IRenderer& renderer) {
         mSpriteAtlas->getAnimation("soldier.attack03"),
     };
     AtlasAnimation orcIdleAnim = mSpriteAtlas->getAnimation("orc.idle");
-
-    using namespace Aello::Physics;
 
     auto onFireProjectile = [this](const glm::vec2& position, const glm::vec2& direction) {
         if (not mRenderer) return;
@@ -590,7 +588,7 @@ void RpgLayer::onUpdate(float deltaTime, IRenderer& renderer) {
 
 bool RpgLayer::onKeyboard(const KeyboardEvent& event) {
     bool handled = false;
-    mRegistry.each<InputAction>([&](Aello::Physics::Entity, InputAction& action) {
+    mRegistry.each<InputAction>([&](Aello::Entity, InputAction& action) {
         if (action.onKey(event)) handled = true;
     });
     return handled;

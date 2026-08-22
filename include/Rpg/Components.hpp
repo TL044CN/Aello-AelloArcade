@@ -13,7 +13,7 @@
 #include <Aello/Event/KeyboardEvent.hpp>
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
-#include <Aello_Physics/ECS/IComponent.hpp>
+#include <Aello/ECS/IComponent.hpp>
 
 #include <glm/glm.hpp>
 
@@ -24,18 +24,18 @@
 namespace Aello {
 
 /// @brief An entity's position on the tile grid
-struct GridPosition : Physics::IComponent {
+struct GridPosition : IComponent {
     glm::ivec2 cell;
 };
 
 /// @brief An entity's display name, shown in the HUD when adjacent
-struct Actor : Physics::IComponent {
+struct Actor : IComponent {
     std::string name;
 };
 
 /// @brief Non-owning reference to the RSprite an entity is drawn with -
 ///        RpgLayer still owns the RSprite itself, for teardown
-struct SpriteRef : Physics::IComponent {
+struct SpriteRef : IComponent {
     RSprite* sprite = nullptr;
 };
 
@@ -47,12 +47,12 @@ struct Item {
 };
 
 /// @brief Marks an entity as a merchant, with its buyable items
-struct Merchant : Physics::IComponent {
+struct Merchant : IComponent {
     std::vector<Item> items;
 };
 
 /// @brief Current/max hit points
-struct Health : Physics::IComponent {
+struct Health : IComponent {
     int current = 3;
     int max = 3;
 };
@@ -61,7 +61,7 @@ struct Health : Physics::IComponent {
 enum class EnemyAIState { Roam, WaitAtPoint, Chase, Attack, Cooldown, Hurt, Dead };
 
 /// @brief Drives one roaming enemy - see Enemy::updateAI()/updateDeath()/takeDamage()
-struct EnemyAI : Physics::IComponent {
+struct EnemyAI : IComponent {
     EnemyAIState state = EnemyAIState::Roam;
     glm::vec2 origin{0.0f};
     glm::vec2 targetPoint{0.0f};
@@ -72,7 +72,7 @@ struct EnemyAI : Physics::IComponent {
 /// @brief Reacts to keyboard events - RpgLayer::onKeyboard() forwards every
 ///        event to every entity with one of these, instead of handling each
 ///        entity type itself
-struct InputAction : Physics::IComponent {
+struct InputAction : IComponent {
     std::function<bool(const KeyboardEvent&)> onKey; ///< Returns true if handled
 };
 

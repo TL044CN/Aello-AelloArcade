@@ -19,7 +19,7 @@
 #include <Aello_Physics/Components/Colliders.hpp>
 #include <Aello_Physics/Components/RigidBody.hpp>
 #include <Aello_Physics/Components/Transform.hpp>
-#include <Aello_Physics/ECS/Entity.hpp>
+#include <Aello/ECS/Entity.hpp>
 #include <Aello_Physics/PhysicsWorld.hpp>
 
 #include <glm/glm.hpp>
@@ -30,7 +30,7 @@ namespace Aello::Breakout {
 ///        left/right input state
 class Paddle : public Aello::RSprite {
 private:
-    Aello::Physics::Entity mEntity;
+    Aello::Entity mEntity;
     float mSpeed;
     float mWorldWidth;
     float mY;
@@ -46,7 +46,7 @@ public:
     /// @brief Register this paddle's collider/rigidbody entity in `world`
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
 
-    Aello::Physics::Entity entity() const;
+    Aello::Entity entity() const;
 
     void setMovingLeft(bool held);
     void setMovingRight(bool held);

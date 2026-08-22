@@ -18,8 +18,8 @@
 #include <Aello/Renderer/IPipeline.hpp>
 #include <Aello/Resource/ITextureAtlasAsset.hpp>
 
-#include <Aello_Physics/ECS/Entity.hpp>
-#include <Aello_Physics/ECS/Registry.hpp>
+#include <Aello/ECS/Entity.hpp>
+#include <Aello/ECS/Registry.hpp>
 
 #include <glm/glm.hpp>
 
@@ -52,8 +52,8 @@ struct EnemyDeathConfig {
 ///        its own EnemyAI/Health components
 class Enemy : public Aello::RSprite {
 private:
-    Aello::Physics::Entity mEntity;
-    Aello::Physics::Registry* mRegistry = nullptr;
+    Aello::Entity mEntity;
+    Aello::Registry* mRegistry = nullptr;
     std::unique_ptr<RShadowCasterBox> mShadowCaster;
     bool mVisible = true;
 
@@ -86,7 +86,7 @@ public:
           AtlasAnimation walkAnim, AtlasAnimation attackAnim, AtlasAnimation hurtAnim, AtlasAnimation deathAnim);
 
     /// @param maxHealth Both Health::current and ::max
-    void attachEntity(IRenderer& renderer, Aello::Physics::Registry& registry,
+    void attachEntity(IRenderer& renderer, Aello::Registry& registry,
                       std::shared_ptr<IPipeline> shadowCastPipeline, const glm::vec2& casterFootprint,
                       float casterHeight, int maxHealth);
 
@@ -111,7 +111,7 @@ public:
     void setVisible(bool visible);
     bool isVisible() const;
 
-    Aello::Physics::Entity entity() const;
+    Aello::Entity entity() const;
 };
 
 } // namespace Aello
