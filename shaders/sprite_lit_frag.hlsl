@@ -19,6 +19,7 @@ struct PSInput
 #include "Engine/Light.hlsli"
 
 #include "Engine/Common.hlsli"
+#include "Engine/BillboardLighting.hlsli"
 
 float4 main(PSInput input) : SV_TARGET
 {
@@ -28,7 +29,7 @@ float4 main(PSInput input) : SV_TARGET
 
     // Billboards have no real geometric normal; approximate with the
     // camera-facing direction for the shadow bias's slope scaling.
-    float3 normal = normalize(cross(cameraRight, cameraUp));
+    float3 normal = billboardNormal();
 
     for (uint i = 0; i < lightCount; ++i) {
         Light light = LightBuffer[i];
