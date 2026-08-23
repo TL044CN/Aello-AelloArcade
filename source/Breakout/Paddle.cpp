@@ -15,11 +15,9 @@
 
 namespace Aello::Breakout {
 
-Paddle::Paddle(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasAsset> atlasAsset,
-               const UVRect& uvRect, const glm::vec2& center, const glm::vec2& size, const glm::vec3& color,
-               float speed, float worldWidth)
-    : RSprite(std::move(pipeline), center, size, std::move(atlasAsset), uvRect, color), mSpeed(speed),
-      mWorldWidth(worldWidth), mY(center.y) {}
+Paddle::Paddle(const ConstructionParams& params)
+    : RSprite(params.pipeline, params.center, params.size, params.atlasAsset, params.uvRect, params.color),
+      mSpeed(params.speed), mWorldWidth(params.worldWidth), mY(params.center.y) {}
 
 Aello::Entity Paddle::entity() const {
     return mEntity;
@@ -68,12 +66,12 @@ void Paddle::update(float deltaTime, IPipeline& pipeline, Aello::Physics::Physic
     setCenter(pipeline, glm::vec2(x, mY));
 
     // Must run before PhysicsWorld::step(), or detect() sees a stale position.
-    world.registry().get<Aello::Physics::Transform>(mEntity).position = glm::vec3(x, mY, 0.0f);
+    world.registry().get<Aello::Transform>(mEntity).position = glm::vec3(x, mY, 0.0f);
 }
 
 void Paddle::reset(IPipeline& pipeline, Aello::Physics::PhysicsWorld& world, float centerX) {
     setCenter(pipeline, glm::vec2(centerX, mY));
-    world.registry().get<Aello::Physics::Transform>(mEntity).position = glm::vec3(centerX, mY, 0.0f);
+    world.registry().get<Aello::Transform>(mEntity).position = glm::vec3(centerX, mY, 0.0f);
 }
 
 } // namespace Aello::Breakout

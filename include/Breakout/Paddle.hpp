@@ -13,13 +13,13 @@
 
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
+#include <Aello/ECS/Entity.hpp>
+#include <Aello/ECS/Transform.hpp>
 #include <Aello/Renderer/IPipeline.hpp>
 #include <Aello/Renderer/UVRect.hpp>
 
 #include <Aello_Physics/Components/Colliders.hpp>
 #include <Aello_Physics/Components/RigidBody.hpp>
-#include <Aello_Physics/Components/Transform.hpp>
-#include <Aello/ECS/Entity.hpp>
 #include <Aello_Physics/PhysicsWorld.hpp>
 
 #include <glm/glm.hpp>
@@ -38,10 +38,20 @@ private:
     bool mMovingRight = false;
 
 public:
-    /// @param worldWidth The playfield's width - clamps this paddle's center
-    ///                    to [halfWidth, worldWidth - halfWidth]
-    Paddle(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasAsset> atlasAsset, const UVRect& uvRect,
-           const glm::vec2& center, const glm::vec2& size, const glm::vec3& color, float speed, float worldWidth);
+    struct ConstructionParams {
+        std::shared_ptr<IPipeline> pipeline;            ///< Pipeline to render the paddle through
+        std::shared_ptr<ITextureAtlasAsset> atlasAsset; ///< Texture atlas asset to get the paddle's sprite from
+        UVRect uvRect;                                  ///< UV rectangle in the atlas for the paddle's sprite
+        glm::vec2 center;                               ///< Initial center position of the paddle in world space
+        glm::vec2 size;                                 ///< Size of the paddle in world space
+        glm::vec3 color;                                ///< Color of the paddle
+        float speed;                                    ///< Speed at which the paddle moves
+        float worldWidth;                               ///< Width of the playfield
+    };
+
+    /// @brief Construct a paddle with the given parameters
+    /// @param params Construction parameters for the paddle
+    Paddle(const ConstructionParams& params);
 
     /// @brief Register this paddle's collider/rigidbody entity in `world`
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);

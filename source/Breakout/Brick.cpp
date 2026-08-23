@@ -13,11 +13,14 @@
 
 namespace Aello::Breakout {
 
-Brick::Brick(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasAsset> atlasAsset,
-             std::vector<UVRect> stateUVs, const glm::vec2& center, const glm::vec2& size, const glm::vec3& baseColor,
-             uint8_t maxHits)
-    : RSprite(std::move(pipeline), center, size, std::move(atlasAsset), stateUVs[0], baseColor),
-      mStateUVs(std::move(stateUVs)), mMaxHits(maxHits), mCurrentHits(maxHits), mBaseColor(baseColor) {}
+Brick::Brick(const ConstructionParams& params)
+    : RSprite(
+        std::move(params.pipeline),
+        params.center, params.size,
+        std::move(params.atlasAsset), params.stateUVs[0], params.baseColor
+    ),
+    mStateUVs(std::move(params.stateUVs)), mMaxHits(params.maxHits), mCurrentHits(params.maxHits),
+    mBaseColor(params.baseColor) {}
 
 Aello::Entity Brick::entity() const {
     return mEntity;

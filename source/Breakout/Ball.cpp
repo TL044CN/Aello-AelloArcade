@@ -55,7 +55,7 @@ void Ball::reset(Aello::Physics::PhysicsWorld& world, float paddleCenterX, float
     glm::vec2 center(paddleCenterX, paddleTopY + getSize().y);
 
     auto& registry = world.registry();
-    registry.get<Aello::Physics::Transform>(mEntity).position = glm::vec3(center, 0.0f);
+    registry.get<Aello::Transform>(mEntity).position = glm::vec3(center, 0.0f);
     registry.get<Aello::Physics::RigidBody>(mEntity).velocity = glm::vec3(mSpeed * 0.6f, mSpeed * 0.8f, 0.0f);
 
     mRotation = 0.0f;
@@ -67,7 +67,7 @@ void Ball::reset(Aello::Physics::PhysicsWorld& world, float paddleCenterX, float
 void Ball::bounceOffPaddle(Aello::Physics::PhysicsWorld& world, float paddleCenterX, float paddleHalfWidth) {
     auto& registry = world.registry();
     auto& body = registry.get<Aello::Physics::RigidBody>(mEntity);
-    float ballX = registry.get<Aello::Physics::Transform>(mEntity).position.x;
+    float ballX = registry.get<Aello::Transform>(mEntity).position.x;
 
     float offset = (ballX - paddleCenterX) / paddleHalfWidth;
     body.velocity.x = offset * mSpeed * 0.8f;

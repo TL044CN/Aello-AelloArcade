@@ -102,10 +102,12 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
 
     float paddleStartX = ceWorldWidth * 0.5f;
 
-    mPaddle = std::make_unique<Breakout::Paddle>(
+    const auto paddleParams = Breakout::Paddle::ConstructionParams{
         mSpritePipeline, mSpriteAtlas, whiteUV, glm::vec2(paddleStartX, cePaddleY),
         cePaddleSize, glm::vec3(0.9f, 0.9f, 0.95f), cePaddleSpeed, ceWorldWidth
-    );
+    };
+
+    mPaddle = std::make_unique<Breakout::Paddle>(paddleParams);
     mPaddle->onInit(renderer);
 
     mBall = std::make_unique<Breakout::Ball>(
@@ -181,12 +183,21 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
             break; // Blue - treble
         }
         float y = ceBrickTopY - static_cast<float>(row) * (ceBrickSize.y + ceBrickGap);
+
+        auto brickParams = Breakout::Brick::ConstructionParams{
+            mBrickPipeline, mSpriteAtlas, brickStateUVs, glm::vec2(0.0f, y),
+            ceBrickSize, rowColor, static_cast<uint8_t>(row + 1)
+        };
+
         for (int col = 0; col < ceBrickCols; ++col) {
             float x = startX + static_cast<float>(col) * (ceBrickSize.x + ceBrickGap);
 
+            brickParams.center = glm::vec2(x, y);
+            brickParams.baseColor = rowColor;
+            brickParams.maxHits = static_cast<uint8_t>(row + 1);
+
             auto brick = std::make_unique<Breakout::Brick>(
-                mBrickPipeline, mSpriteAtlas, brickStateUVs, glm::vec2(x, y),
-                ceBrickSize, rowColor, static_cast<uint8_t>(row + 1)
+                brickParams
             );
             brick->onInit(renderer);
             brick->setRenderScale(*mBrickPipeline, 1.5f); // Extend rendering for glow

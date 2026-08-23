@@ -13,14 +13,14 @@
 
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
+#include <Aello/ECS/Entity.hpp>
+#include <Aello/ECS/Transform.hpp>
 #include <Aello/Renderer/IPipeline.hpp>
 #include <Aello/Renderer/UVRect.hpp>
 
 #include <Aello_Physics/Components/Colliders.hpp>
 #include <Aello_Physics/Components/RenderSync.hpp>
 #include <Aello_Physics/Components/RigidBody.hpp>
-#include <Aello_Physics/Components/Transform.hpp>
-#include <Aello/ECS/Entity.hpp>
 #include <Aello_Physics/PhysicsWorld.hpp>
 
 #include <glm/glm.hpp>
@@ -44,7 +44,7 @@ public:
     /// @param speed Base speed for reset()'s launch velocity and bounceOffPaddle()'s steering
     Ball(
         std::shared_ptr<IPipeline> pipeline,
-        std::shared_ptr<ITextureAtlasAsset> atlasAsset, 
+        std::shared_ptr<ITextureAtlasAsset> atlasAsset,
         const UVRect& uvRect, const glm::vec2& center,
         const glm::vec2& size, const glm::vec3& color, float speed
     );

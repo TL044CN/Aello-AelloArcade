@@ -122,8 +122,7 @@ private:
     bool mWon = false;
     bool mPaused = false;
 
-    /// @brief Static, bouncy RigidBody for wall colliders - Paddle/Brick build
-    ///        their own equivalent internally
+    /// @brief Static, bouncy RigidBody for wall colliders
     static Aello::Physics::RigidBody staticBouncyBody();
 
     void updateHudText(IRenderer* renderer = nullptr);

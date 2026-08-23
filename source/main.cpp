@@ -26,12 +26,9 @@
 #include <Aello/Resource/IFontAsset.hpp>
 
 #if AELLO_DEBUG_BUILD
+#include <Aello_GUI/Core/ImGuiLayer.hpp>
 #include <Aello_GUI/Debug/AssetPreviewLayer.hpp>
-#include <Aello_GUI/Debug/AssetPreviewWindow.hpp>
 #include <Aello_GUI/Debug/DebugMenuLayer.hpp>
-#include <Aello_GUI/Debug/LogWindow.hpp>
-#include <Aello_GUI/Debug/MaterialDebugWindow.hpp>
-#include <Aello_GUI/Debug/SpriteDebugWindow.hpp>
 #endif
 
 #include <GLFW/glfw3.h>
@@ -54,12 +51,12 @@ void MyApp::onInit() {
     auto breakout = std::make_unique<Aello::BreakoutLayer>(hudFont, width, height, *mResourceManager, *mAudioSystem,
                                                            mAudioSettings);
     Aello::IPausableLayer* breakoutPtr = breakout.get();
-    mLayers.push_back(std::move(breakout));
+    pushLayer(std::move(breakout));
 
     auto snake =
         std::make_unique<Aello::SnakeLayer>(hudFont, width, height, *mResourceManager, *mAudioSystem, mAudioSettings);
     Aello::IPausableLayer* snakePtr = snake.get();
-    mLayers.push_back(std::move(snake));
+    pushLayer(std::move(snake));
 
     // Shared by both the Merchant entity (RpgLayer) and its shop popup, so
     // there's a single source of truth for what's for sale.
@@ -74,7 +71,7 @@ void MyApp::onInit() {
     auto rpg = std::make_unique<Aello::RpgLayer>(hudFont, width, height, *mResourceManager, *mAudioSystem,
                                                  mAudioSettings, merchantItems, merchantShopPanel);
     Aello::IPausableLayer* rpgPtr = rpg.get();
-    mLayers.push_back(std::move(rpg));
+    pushLayer(std::move(rpg));
 
     std::vector<Aello::SceneManagerLayer::Scene> scenes;
     scenes.push_back({"Menu", {}});
@@ -83,7 +80,7 @@ void MyApp::onInit() {
     scenes.push_back({"RPG", {rpgPtr}});
     auto sceneManagerLayer = std::make_unique<Aello::SceneManagerLayer>(std::move(scenes));
     Aello::SceneManagerLayer& sceneManagerRef = *sceneManagerLayer;
-    mLayers.push_back(std::move(sceneManagerLayer));
+    pushLayer(std::move(sceneManagerLayer));
 
     auto musicTrack = mResourceManager->load<Aello::IAudioAsset>("audio/ec35748da5ed096f56137908b8d023bd7b502916.mp3");
     mMusic = std::make_unique<Aello::MusicController>(*mAudioSystem, musicTrack, mAudioSettings);
@@ -93,52 +90,31 @@ void MyApp::onInit() {
 
     Aello::MainMenuWindow mainMenu(width, height, hudFont, sceneManagerRef, settingsPanel, *mWindow, *mMusic);
     Aello::GUI::IWidget* mainMenuPanel = mainMenu.getRoot();
-    mLayers.push_back(mainMenu.releaseLayer());
+    pushLayer(mainMenu.releaseLayer());
 
-    mLayers.push_back(std::make_unique<Aello::PauseMenuLayer>(
+    pushLayer(std::make_unique<Aello::PauseMenuLayer>(
         width, height, hudFont, sceneManagerRef, std::vector<Aello::IPausableLayer*>{breakoutPtr, snakePtr, rpgPtr},
-        mainMenuPanel, settingsPanel, *mMusic));
+        mainMenuPanel, settingsPanel, * mMusic));
 
-    mLayers.push_back(settingsWindow.releaseLayer());
-    mLayers.push_back(merchantShopWindow.releaseLayer());
+    pushLayer(settingsWindow.releaseLayer());
+    pushLayer(merchantShopWindow.releaseLayer());
 
 #if AELLO_DEBUG_BUILD
-    // A dedicated, smaller font for the debug menu - matches AelloTest's own convention
-    // (see its main.cpp's debugFont) rather than reusing the much larger in-game hudFont,
-    // which made every debug window's dense list/label UI oversized.
-    auto debugFont = mResourceManager->load<Aello::IFontAsset>("fonts/DejaVuSans.ttf", 14);
-
     auto previewLayer = std::make_unique<Aello::GUI::AssetPreviewLayer>(360, 300, *mResourceManager);
     Aello::GUI::AssetPreviewLayer& previewLayerRef = *previewLayer;
-    Aello::GUI::AssetPreviewWindow previewWindow(width, height, debugFont, previewLayerRef);
-    Aello::GUI::IWidget* previewPanel = previewWindow.getRoot();
 
-    Aello::GUI::LogWindow logWindow(width, height, debugFont);
-    Aello::GUI::SpriteDebugWindow spriteWindow(width, height, debugFont);
-    Aello::GUI::MaterialDebugWindow materialWindow(width, height, debugFont, *mResourceManager, renderer,
-                                                   previewLayerRef, previewPanel);
-    Aello::GUI::IWidget* logPanel = logWindow.getRoot();
-    Aello::GUI::IWidget* spritePanel = spriteWindow.getRoot();
-    Aello::GUI::IWidget* materialPanel = materialWindow.getRoot();
-
-    mLayers.push_back(std::move(previewLayer));
-    mLayers.push_back(logWindow.releaseLayer());
-    mLayers.push_back(spriteWindow.releaseLayer());
-    mLayers.push_back(materialWindow.releaseLayer());
-    mLayers.push_back(previewWindow.releaseLayer());
-    mLayers.push_back(
-        std::make_unique<Aello::GUI::DebugMenuLayer>(width, height, debugFont, logPanel, spritePanel, materialPanel));
+    pushLayer(std::move(previewLayer));
+    pushLayer(std::make_unique<Aello::GUI::DebugMenuLayer>(*mResourceManager, renderer, previewLayerRef),
+              Aello::LayerPurpose::Overlay);
+    // ImGuiLayer must render (and get first crack at input) after every other
+    // ImGui-drawing layer - see its own doc comment. Also Overlay-purpose, and
+    // pushed after DebugMenuLayer above, so pushLayer() places it after it.
+    pushLayer(std::make_unique<Aello::GUI::ImGuiLayer>(*mWindow), Aello::LayerPurpose::Overlay);
 #endif
-
-    for (const auto& layer : mLayers) {
-        layer->onAttach(*mRenderer);
-    }
 }
 
-void MyApp::onUpdate(float deltaTime) {
-    for (const auto& layer : mLayers) {
-        if (layer->isActive()) layer->onUpdate(deltaTime, *mRenderer);
-    }
-}
+// Nothing app-specific happens per frame outside the layers themselves -
+// Application::run() already calls each active layer's own onUpdate().
+void MyApp::onUpdate(float /*deltaTime*/) {}
 
 void MyApp::onShutdown() {}

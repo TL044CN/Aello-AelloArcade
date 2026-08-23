@@ -13,14 +13,14 @@
 
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
+#include <Aello/ECS/Entity.hpp>
+#include <Aello/ECS/IComponent.hpp>
+#include <Aello/ECS/Transform.hpp>
 #include <Aello/Renderer/IPipeline.hpp>
 #include <Aello/Renderer/UVRect.hpp>
 
 #include <Aello_Physics/Components/Colliders.hpp>
 #include <Aello_Physics/Components/RigidBody.hpp>
-#include <Aello_Physics/Components/Transform.hpp>
-#include <Aello/ECS/Entity.hpp>
-#include <Aello/ECS/IComponent.hpp>
 #include <Aello_Physics/PhysicsWorld.hpp>
 
 #include <glm/glm.hpp>
@@ -48,11 +48,19 @@ private:
     std::function<void(Brick&)> mOnBreakCallback;
 
 public:
-    /// @param stateUVs Damage-state atlas regions indexed by hits taken - needs
-    ///                 at least `maxHits` entries
-    Brick(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasAsset> atlasAsset,
-          std::vector<UVRect> stateUVs, const glm::vec2& center, const glm::vec2& size, const glm::vec3& baseColor,
-          uint8_t maxHits);
+    struct ConstructionParams {
+        std::shared_ptr<IPipeline> pipeline;            ///< Pipeline to render the brick through
+        std::shared_ptr<ITextureAtlasAsset> atlasAsset; ///< Texture atlas asset to get the brick's sprite from
+        std::vector<UVRect> stateUVs;                   ///< UV rectangles in the atlas for the brick's damage states
+        glm::vec2 center;                               ///< Initial center position of the brick in world space
+        glm::vec2 size;                                 ///< Size of the brick in world space
+        glm::vec3 baseColor;                            ///< Base color of the brick
+        uint8_t maxHits;                                ///< Maximum hits before the brick breaks
+    };
+
+    /// @brief Construct a brick with the given parameters
+    /// @param params Construction parameters for the brick
+    Brick(const ConstructionParams& params);
 
     /// @brief Register this brick's collider/rigidbody entity in `world`
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
