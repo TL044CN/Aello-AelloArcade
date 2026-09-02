@@ -117,8 +117,8 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
     );
     mBall->onInit(renderer);
 
-    auto particleVertexShader = renderer.loadShader(IShader::Stage::Vertex, "shaders/particle_vert.spv");
-    auto particleFragmentShader = renderer.loadShader(IShader::Stage::Fragment, "shaders/particle_frag.spv");
+    auto particleVertexShader = renderer.loadShader(IShader::Stage::Vertex, AssetId{"shader.particle_vert"});
+    auto particleFragmentShader = renderer.loadShader(IShader::Stage::Fragment, AssetId{"shader.particle_frag"});
     mParticlePipelineDesc = PipelineDesc{}
         .withShader(particleVertexShader)
         .withShader(particleFragmentShader)
@@ -300,7 +300,6 @@ void BreakoutLayer::onUpdate(float deltaTime, IRenderer& renderer) {
         int row = static_cast<int>(index / ceBrickCols);
         int col = static_cast<int>(index % ceBrickCols);
 
-        // Row 0 (red) reacts to bass, row 4 (blue) to high-mids.
         float spectrumValue = 0.0f;
         int binStart = row * 2;
         int binEnd = binStart + 3;
@@ -322,7 +321,6 @@ void BreakoutLayer::onUpdate(float deltaTime, IRenderer& renderer) {
 
     mBall->updateRotation(*mSpritePipeline, deltaTime);
 
-    // Must run before mWorld.step(), or this frame's detect() sees a stale position.
     mPaddle->update(deltaTime, *mSpritePipeline, mWorld);
 
     mFrameRenderer = &renderer;

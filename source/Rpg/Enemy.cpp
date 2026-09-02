@@ -194,7 +194,7 @@ void Enemy::updateAI(float deltaTime, IPipeline& pipeline, const glm::vec2& play
     }
 
     case EnemyAIState::Dead:
-        break; // see updateDeath()
+        break;
     }
 }
 
@@ -205,10 +205,10 @@ bool Enemy::updateDeath(float deltaTime, const EnemyDeathConfig& config) {
     state.stateTimer += deltaTime;
 
     if (state.flashesRemaining == 0 && state.stateTimer < config.lieDuration) {
-        return false; // still lying there
+        return false;
     }
     if (state.flashesRemaining == 0) {
-        state.flashesRemaining = config.flashCount * 2; // each flash is an on/off pair
+        state.flashesRemaining = config.flashCount * 2;
         state.stateTimer = 0.0f;
         return false;
     }

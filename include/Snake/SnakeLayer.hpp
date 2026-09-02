@@ -274,8 +274,8 @@ public:
         // Hand-built - see BreakoutLayer's identically-reasoned
         // mParticlePipelineDesc doc comment for why a Material can't express
         // this.
-        auto particleVertexShader = renderer.loadShader(IShader::Stage::Vertex, "shaders/particle_vert.spv");
-        auto particleFragmentShader = renderer.loadShader(IShader::Stage::Fragment, "shaders/particle_frag.spv");
+        auto particleVertexShader = renderer.loadShader(IShader::Stage::Vertex, AssetId{"shader.particle_vert"});
+        auto particleFragmentShader = renderer.loadShader(IShader::Stage::Fragment, AssetId{"shader.particle_frag"});
         mParticlePipelineDesc = PipelineDesc{}
                                     .withShader(particleVertexShader)
                                     .withShader(particleFragmentShader)

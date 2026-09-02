@@ -65,7 +65,6 @@ void Paddle::update(float deltaTime, IPipeline& pipeline, Aello::Physics::Physic
 
     setCenter(pipeline, glm::vec2(x, mY));
 
-    // Must run before PhysicsWorld::step(), or detect() sees a stale position.
     world.registry().get<Aello::Transform>(mEntity).position = glm::vec3(x, mY, 0.0f);
 }
 

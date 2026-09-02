@@ -58,8 +58,6 @@ void MyApp::onInit() {
     Aello::IPausableLayer* snakePtr = snake.get();
     pushLayer(std::move(snake));
 
-    // Shared by both the Merchant entity (RpgLayer) and its shop popup, so
-    // there's a single source of truth for what's for sale.
     std::vector<Aello::Item> merchantItems = {
         {"Health Potion", 10},
         {"Iron Sword", 50},
@@ -106,15 +104,10 @@ void MyApp::onInit() {
     pushLayer(std::move(previewLayer));
     pushLayer(std::make_unique<Aello::GUI::DebugMenuLayer>(*mResourceManager, renderer, previewLayerRef),
               Aello::LayerPurpose::Overlay);
-    // ImGuiLayer must render (and get first crack at input) after every other
-    // ImGui-drawing layer - see its own doc comment. Also Overlay-purpose, and
-    // pushed after DebugMenuLayer above, so pushLayer() places it after it.
     pushLayer(std::make_unique<Aello::GUI::ImGuiLayer>(*mWindow), Aello::LayerPurpose::Overlay);
 #endif
 }
 
-// Nothing app-specific happens per frame outside the layers themselves -
-// Application::run() already calls each active layer's own onUpdate().
 void MyApp::onUpdate(float /*deltaTime*/) {}
 
 void MyApp::onShutdown() {}

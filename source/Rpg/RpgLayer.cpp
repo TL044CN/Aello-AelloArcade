@@ -268,9 +268,9 @@ void RpgLayer::onAttach(IRenderer& renderer) {
     mLightRegistry->bindShadowArraysTo(*mFloorPipeline);
 
     auto pointShadowCastVertexShader =
-        renderer.loadShader(IShader::Stage::Vertex, "shaders/point_shadow_cast_vert.spv");
+        renderer.loadShader(IShader::Stage::Vertex, AssetId{"shader.point_shadow_cast_vert"});
     auto pointShadowCastFragmentShader =
-        renderer.loadShader(IShader::Stage::Fragment, "shaders/point_shadow_cast_frag.spv");
+        renderer.loadShader(IShader::Stage::Fragment, AssetId{"shader.point_shadow_cast_frag"});
     auto pointShadowCastDesc =
         Aello::PipelineDesc{}.withShader(pointShadowCastVertexShader).withShader(pointShadowCastFragmentShader);
     mShadowCubeCastPipelines.resize(mLightRegistry->maxShadowCube());
