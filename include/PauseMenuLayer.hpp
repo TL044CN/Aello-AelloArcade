@@ -20,11 +20,8 @@
 #include <Aello/Renderer/IRenderer.hpp>
 #include <Aello/Resource/IFontAsset.hpp>
 
-#include <Aello_GUI/Containers/Panel.hpp>
-#include <Aello_GUI/Controls/Button.hpp>
-#include <Aello_GUI/Controls/Label.hpp>
+#include <Aello_GUI/Containers/PanelBuilder.hpp>
 #include <Aello_GUI/Core/GUILayer.hpp>
-#include <Aello_GUI/Layout/BoxSizer.hpp>
 
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
@@ -108,30 +105,24 @@ public:
         glm::vec2 panelPos((static_cast<float>(width) - kPanelSize.x) * 0.5f,
                            (static_cast<float>(height) - kPanelSize.y) * 0.5f);
 
-        auto panel = std::make_unique<GUI::Panel>();
-        panel->setRect(GUI::Rect{panelPos, kPanelSize});
-        panel->setSizer(std::make_unique<GUI::BoxSizer>(GUI::Orientation::Vertical));
-
-        panel->addChild(std::make_unique<GUI::Label>(font, "Paused"), 0.0f, 8.0f);
-
-        auto resumeButton = std::make_unique<GUI::Button>(font, "Resume");
-        resumeButton->setOnClick([this]() {
-            resume();
-            mMusic.resume();
-        });
-        panel->addChild(std::move(resumeButton), 0.0f, 8.0f);
-
-        auto settingsButton = std::make_unique<GUI::Button>(font, "Settings");
-        settingsButton->setOnClick([this]() {
-            mSettingsPanel->setVisible(true);
-        });
-        panel->addChild(std::move(settingsButton), 0.0f, 8.0f);
-
-        auto mainMenuButton = std::make_unique<GUI::Button>(font, "Main Menu");
-        mainMenuButton->setOnClick([this]() {
-            backToMainMenu();
-        });
-        panel->addChild(std::move(mainMenuButton), 0.0f, 8.0f);
+        auto panel = GUI::PanelBuilder(font)
+                         .rect(GUI::Rect{panelPos, kPanelSize})
+                         .vertical(8.0f)
+                         .label("Paused")
+                         .button("Resume",
+                                 [this]() {
+                                     resume();
+                                     mMusic.resume();
+                                 })
+                         .button("Settings",
+                                 [this]() {
+                                     mSettingsPanel->setVisible(true);
+                                 })
+                         .button("Main Menu",
+                                 [this]() {
+                                     backToMainMenu();
+                                 })
+                         .build();
 
         mPanel = mGuiLayer->addWidget(std::move(panel));
         mPanel->setVisible(false);

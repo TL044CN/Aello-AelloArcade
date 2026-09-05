@@ -16,11 +16,8 @@
 #include <Aello/Core/IWindow.hpp>
 #include <Aello/Resource/IFontAsset.hpp>
 
-#include <Aello_GUI/Containers/Panel.hpp>
-#include <Aello_GUI/Controls/Button.hpp>
-#include <Aello_GUI/Controls/Label.hpp>
+#include <Aello_GUI/Containers/PanelBuilder.hpp>
 #include <Aello_GUI/Core/PopupWindow.hpp>
-#include <Aello_GUI/Layout/BoxSizer.hpp>
 
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
@@ -59,40 +56,30 @@ public:
         glm::vec2 panelPos((static_cast<float>(width) - cePanelSize.x) * 0.5f,
                            (static_cast<float>(height) - cePanelSize.y) * 0.5f);
 
-        auto panel = std::make_unique<GUI::Panel>();
+        GUI::PanelBuilder builder(mFont);
+        GUI::IWidget* panelPtr = builder.root();
 
-        GUI::IWidget* panelPtr = panel.get();
-        panel->setRect(GUI::Rect{panelPos, cePanelSize});
-        panel->setSizer(std::make_unique<GUI::BoxSizer>(GUI::Orientation::Vertical));
-
-        panel->addChild(std::make_unique<GUI::Label>(mFont, "Aello Arcade"), 0.0f, 8.0f);
+        builder.rect(GUI::Rect{panelPos, cePanelSize}).vertical(8.0f).label("Aello Arcade");
 
         auto addModeButton = [&](const char* label, size_t sceneIndex) {
-            auto button = std::make_unique<GUI::Button>(mFont, label);
-            button->setOnClick([panelPtr, &sceneManager, sceneIndex, &music]() {
+            builder.button(label, [panelPtr, &sceneManager, sceneIndex, &music]() {
                 sceneManager.activateScene(sceneIndex);
                 panelPtr->setVisible(false);
                 music.start();
             });
-            panel->addChild(std::move(button), 0.0f, 8.0f);
         };
         addModeButton("Breakout", 1);
         addModeButton("Snake", 2);
         addModeButton("RPG", 3);
 
-        auto settingsButton = std::make_unique<GUI::Button>(mFont, "Settings");
-        settingsButton->setOnClick([settingsPanel]() {
+        builder.button("Settings", [settingsPanel]() {
             settingsPanel->setVisible(true);
         });
-        panel->addChild(std::move(settingsButton), 0.0f, 8.0f);
-
-        auto quitButton = std::make_unique<GUI::Button>(mFont, "Quit");
-        quitButton->setOnClick([&window]() {
+        builder.button("Quit", [&window]() {
             glfwSetWindowShouldClose(static_cast<GLFWwindow*>(window.getNativeWindow()), GLFW_TRUE);
         });
-        panel->addChild(std::move(quitButton), 0.0f, 8.0f);
 
-        setRoot(std::move(panel));
+        setRoot(builder.build());
     }
 };
 

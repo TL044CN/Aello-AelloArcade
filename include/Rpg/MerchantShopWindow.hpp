@@ -14,11 +14,9 @@
 
 #include <Aello/Resource/IFontAsset.hpp>
 
-#include <Aello_GUI/Containers/Panel.hpp>
-#include <Aello_GUI/Controls/Button.hpp>
+#include <Aello_GUI/Containers/PanelBuilder.hpp>
 #include <Aello_GUI/Controls/Label.hpp>
 #include <Aello_GUI/Core/PopupWindow.hpp>
-#include <Aello_GUI/Layout/BoxSizer.hpp>
 
 #include <glm/glm.hpp>
 
@@ -51,25 +49,15 @@ public:
         glm::vec2 panelPos((static_cast<float>(width) - kPanelSize.x) * 0.5f,
                            (static_cast<float>(height) - kPanelSize.y) * 0.5f);
 
-        auto panel = std::make_unique<GUI::Panel>();
-        GUI::IWidget* panelPtr = panel.get();
-        panel->setRect(GUI::Rect{panelPos, kPanelSize});
-        panel->setSizer(std::make_unique<GUI::BoxSizer>(GUI::Orientation::Vertical));
-
-        panel->addChild(std::make_unique<GUI::Label>(mFont, "Merchant"), 0.0f, 8.0f);
+        GUI::PanelBuilder builder(mFont);
+        builder.rect(GUI::Rect{panelPos, kPanelSize}).vertical(8.0f).label("Merchant");
 
         for (const Item& item : items) {
-            std::string line = std::format("{} — {}g", item.name, item.price);
-            panel->addChild(std::make_unique<GUI::Label>(mFont, line), 0.0f, 6.0f);
+            builder.add(std::make_unique<GUI::Label>(mFont, std::format("{} — {}g", item.name, item.price)), 0.0f,
+                        6.0f);
         }
 
-        auto closeButton = std::make_unique<GUI::Button>(mFont, "Close");
-        closeButton->setOnClick([panelPtr]() {
-            panelPtr->setVisible(false);
-        });
-        panel->addChild(std::move(closeButton), 0.0f, 8.0f);
-
-        setRoot(std::move(panel));
+        setRoot(builder.closeButton("Close").build());
         mRoot->setVisible(false);
     }
 };
