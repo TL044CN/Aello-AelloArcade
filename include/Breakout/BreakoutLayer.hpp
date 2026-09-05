@@ -17,7 +17,7 @@
 
 #include "common/AudioSettings.hpp"
 #include "common/IPausableLayer.hpp"
-#include "common/ParticleBurstPool.hpp"
+#include <Aello/Renderer/Scene/BurstPool.hpp>
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
 #include <Aello/Platform/Vulkan/VulkanOrthographicCamera.hpp>
@@ -44,12 +44,7 @@
 
 namespace Aello {
 
-/// @brief Breakout: a paddle (held Left/Right), one ball, a grid of
-///        destructible bricks - 3 lives, restart on Enter once the round ends
-/// @details Paddle/Ball/Brick each own their sprite, physics entity, and
-///          per-object rules; this layer only calls their public API and
-///          otherwise just owns round/score/lives, HUD, camera, and the
-///          physics collision callback that dispatches to the right object.
+/// @brief Breakout game mode.
 class BreakoutLayer : public IPausableLayer {
 private:
     static constexpr float ceWorldWidth = 16.0f;
@@ -65,9 +60,6 @@ private:
     static constexpr glm::vec2 ceBrickSize{1.35f, 0.5f};
     static constexpr float ceBrickGap = 0.15f;
     static constexpr float ceBrickTopY = 11.0f;
-
-    /// @brief Collider z half-extent - kept larger than any real x/y overlap
-    ///        so z is never picked as the bounce axis in this 2D game
     static constexpr float ceColliderZHalfExtent = 5.0f;
 
     std::shared_ptr<IFontAsset> mFontAsset;
@@ -92,7 +84,6 @@ private:
     std::shared_ptr<IPipeline> mBrickPipeline;
     std::shared_ptr<IPipeline> mSpritePipeline;
 
-    /// @brief Hand-built since IMaterialAsset can't express instanceAttributeCount
     PipelineDesc mParticlePipelineDesc;
     std::shared_ptr<IPipeline> mParticlePipeline;
 
@@ -100,18 +91,12 @@ private:
     std::unique_ptr<Breakout::Paddle> mPaddle;
     std::unique_ptr<Breakout::Ball> mBall;
     std::vector<std::unique_ptr<Breakout::Brick>> mBricks;
-    /// @brief Damage-state atlas regions handed to every Brick, indexed by hits
-    ///        taken (0 = undamaged)
     std::array<UVRect, ceBrickRows> mBrickStateUVs;
     std::unique_ptr<ScreenTextLabel> mHud;
 
-    /// @brief Shared texture bound once into mParticlePipeline - see
-    ///        RParticleEmitter::onInitSharedTexture()
     std::unique_ptr<ITexture> mParticleTexture;
     std::unique_ptr<RParticleEmitter> mBallTrail;
-    ParticleBurstPool mParticleBursts;
-    /// @brief Valid only during mWorld.step() - lets a broken brick's onBreak
-    ///        callback reach an IRenderer& to spawn its burst
+    BurstPool mParticleBursts;
     IRenderer* mFrameRenderer = nullptr;
 
     Aello::Physics::PhysicsWorld mWorld{glm::vec3(0.0f)};

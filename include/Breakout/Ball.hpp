@@ -27,11 +27,7 @@
 
 namespace Aello::Breakout {
 
-/// @brief The ball: owns its sprite, physics entity, spin, and bounce steering
-/// @details Simulated (not static like Paddle/Brick), so its sprite center is
-///          kept in sync via a RenderSync callback instead of an explicit
-///          per-frame write - mPipeline is only kept around to give that
-///          callback something to render through.
+/// @brief The ball sprite and physics entity.
 class Ball : public Aello::RSprite {
 private:
     std::shared_ptr<IPipeline> mPipeline;
@@ -41,32 +37,28 @@ private:
     float mRotationSpeed = 0.0f;
 
 public:
-    /// @param speed Base speed for reset()'s launch velocity and bounceOffPaddle()'s steering
-    Ball(
-        std::shared_ptr<IPipeline> pipeline,
-        std::shared_ptr<ITextureAtlasAsset> atlasAsset,
-        const UVRect& uvRect, const glm::vec2& center,
-        const glm::vec2& size, const glm::vec3& color, float speed
-    );
+    /// @param speed Base speed for launches and paddle bounces.
+    Ball(std::shared_ptr<IPipeline> pipeline, std::shared_ptr<ITextureAtlasAsset> atlasAsset, const UVRect& uvRect,
+         const glm::vec2& center, const glm::vec2& size, const glm::vec3& color, float speed);
 
-    /// @brief Register this ball's collider/rigidbody entity in `world`
+    /// @brief Register the ball's physics entity.
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
 
     Aello::Entity entity() const;
 
-    /// @brief Reposition just above the paddle with a fixed launch velocity/spin
+    /// @brief Reset the ball position and velocity.
     void reset(Aello::Physics::PhysicsWorld& world, float paddleCenterX, float paddleTopY);
 
-    /// @brief Steer velocity/spin off a paddle hit, offset from `paddleCenterX`
-    ///        by up to `paddleHalfWidth`
+    /// @brief Change velocity and spin after a paddle hit.
     void bounceOffPaddle(Aello::Physics::PhysicsWorld& world, float paddleCenterX, float paddleHalfWidth);
 
-    /// @brief Reverse spin direction - for any bounce that isn't a paddle hit
+    /// @brief Reverse spin direction.
     void bounceOffSurface();
 
+    /// @brief Update rotation based on spin speed.
     void updateRotation(IPipeline& pipeline, float deltaTime);
 
-    /// @brief Whether this ball's bottom edge has fallen below `y`
+    /// @brief Check if the ball has fallen below a height.
     bool isBelow(float y) const;
 };
 

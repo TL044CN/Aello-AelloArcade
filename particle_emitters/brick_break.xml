@@ -1,22 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Breakout block-break burst - color-neutral by design (Start/End are pure
-  white fading dim/transparent). The actual hue comes from a runtime
-  colorTint (see RParticleEmitter's own constructor doc comment and
-  ParticleBurstPool::spawn()'s colorTint parameter), passed in by
-  BreakoutLayer as that broken brick's own row color - so ONE asset covers
-  every brick color instead of a near-duplicate file per color (this used to
-  be 5 siblings: brick_break_{red,orange,yellow,green,blue}.xml).
+  Breakout block-break burst. Start and End are pure white that fades dim and
+  transparent, so the asset carries no hue of its own. The hue comes from a
+  runtime colorTint. BreakoutLayer passes the broken brick's own row color
+  (see RParticleEmitter's constructor doc comment and BurstPool::spawn()). One
+  asset covers every brick color. This file was once 5 siblings:
+  brick_break_{red,orange,yellow,green,blue}.xml.
 
-  EmissionRate is deliberately very high relative to MaxParticles - see
-  ParticleBurstPool's own doc comment on why that's what turns this
-  continuous-emission asset into an effectively-instant "burst" - spawned via
-  ParticleBurstPool::spawn() from BreakoutLayer's brick-break collision
-  callback, not a persistent emitter. Additive blending for the glow look.
+  Emission mode is Burst. The emitter spawns count particles once, then stops.
+  BurstPool starts one burst from BreakoutLayer's brick-break collision
+  callback. Additive blending gives the glow look.
 -->
 <ParticleEmitter>
-    <EmissionRate>600.0</EmissionRate>
+    <EmissionRate>0.0</EmissionRate>
     <MaxParticles>16</MaxParticles>
+    <Emission mode="Burst" count="16"/>
 
     <Lifetime min="0.35" max="0.6"/>
 

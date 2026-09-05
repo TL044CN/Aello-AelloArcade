@@ -29,27 +29,26 @@
 
 namespace Aello {
 
-/// @brief Tuning for Enemy::updateAI()
+/// @brief Tuning for enemy AI behavior.
 struct EnemyAIConfig {
     float moveSpeed;
     float roamRadius;
     float waitMin;
     float waitMax;
     float detectRadius;
-    float giveUpMultiplier; ///< Chase gives up once the player is this many times past detectRadius
+    float giveUpMultiplier; ///< Chase abandonment distance multiplier.
     float attackRadius;
     float attackCooldown;
 };
 
-/// @brief Tuning for Enemy::updateDeath()
+/// @brief Tuning for enemy death state.
 struct EnemyDeathConfig {
     float lieDuration;
     int flashCount;
     float flashInterval;
 };
 
-/// @brief A roaming/combat enemy - owns its sprite/shadow-caster/movement and
-///        its own EnemyAI/Health components
+/// @brief Enemy sprite and AI.
 class Enemy : public Aello::RSprite {
 private:
     Aello::Entity mEntity;
@@ -80,38 +79,47 @@ private:
     float hurtDuration() const;
 
 public:
-    /// @details Always constructs with a null atlas - see Projectile's own
-    ///          doc comment for why
+    /// @brief Build an enemy sprite. The atlas is null. Animations come from the pipeline material.
+    /// @param pipeline Pipeline for rendering.
+    /// @param center Initial position.
+    /// @param size Sprite size.
+    /// @param idleAnim Idle animation.
+    /// @param walkAnim Walk animation.
+    /// @param attackAnim Attack animation.
+    /// @param hurtAnim Hurt animation.
+    /// @param deathAnim Death animation.
     Enemy(std::shared_ptr<IPipeline> pipeline, const glm::vec2& center, const glm::vec2& size, AtlasAnimation idleAnim,
           AtlasAnimation walkAnim, AtlasAnimation attackAnim, AtlasAnimation hurtAnim, AtlasAnimation deathAnim);
 
-    /// @param maxHealth Both Health::current and ::max
-    void attachEntity(IRenderer& renderer, Aello::Registry& registry,
-                      std::shared_ptr<IPipeline> shadowCastPipeline, const glm::vec2& casterFootprint,
-                      float casterHeight, int maxHealth);
+    /// @brief Register the enemy's entity components.
+    /// @param maxHealth Initial health value.
+    void attachEntity(IRenderer& renderer, Aello::Registry& registry, std::shared_ptr<IPipeline> shadowCastPipeline,
+                      const glm::vec2& casterFootprint, float casterHeight, int maxHealth);
+
+    Aello::Entity entity() const;
 
     void onDestroy(IRenderer& renderer) override;
     void onShadowPass(IPipeline& shadowCastPipeline);
 
-    /// @brief Advance the Roam/WaitAtPoint/Chase/Attack/Cooldown/Hurt state
-    ///        machine - no-op unless isAlive()
+    /// @brief Advance the AI state machine.
     void updateAI(float deltaTime, IPipeline& pipeline, const glm::vec2& playerPos,
                   const std::function<bool(const glm::vec2&)>& blocked, std::mt19937& rng, const EnemyAIConfig& config);
 
-    /// @brief Advance the Dead-state lying/flashing sub-timeline
-    /// @return True once fully despawned - caller should onDestroy()/erase it
+    /// @brief Advance death state.
+    /// @return True once fully despawned.
     bool updateDeath(float deltaTime, const EnemyDeathConfig& config);
 
-    /// @brief Enters Hurt, or Dead if this brings Health to 0 - no-op unless canBeTargeted()
+    /// @brief Apply damage to the enemy.
     void takeDamage(int amount, IPipeline& pipeline);
 
-    bool isAlive() const;       ///< False once Dead
-    bool canBeTargeted() const; ///< False while Hurt or Dead
+    /// @brief Check if the enemy is still alive.
+    bool isAlive() const;
+
+    /// @brief Check if the enemy can be targeted.
+    bool canBeTargeted() const;
 
     void setVisible(bool visible);
     bool isVisible() const;
-
-    Aello::Entity entity() const;
 };
 
 } // namespace Aello

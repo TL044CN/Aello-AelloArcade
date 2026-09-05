@@ -12,7 +12,7 @@
 
 #include "common/AudioSettings.hpp"
 #include "common/IPausableLayer.hpp"
-#include "common/ParticleBurstPool.hpp"
+#include <Aello/Renderer/Scene/BurstPool.hpp>
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
 #include <Aello/Platform/Vulkan/VulkanOrthographicCamera.hpp>
@@ -38,11 +38,11 @@
 #include <random>
 #include <vector>
 
+#include <Aello/Renderer/Scene/DrawCommand.hpp>
+
 namespace Aello {
 
-/// @brief Snake: grid-based, fixed-tick movement, arrow keys queue the next
-///        direction, grows on eating food, dies on wall/self collision -
-///        restart on Enter
+/// @brief Snake game mode.
 class SnakeLayer : public IPausableLayer {
 private:
     static constexpr int ceGridCols = 20;
@@ -50,9 +50,6 @@ private:
     static constexpr float ceCellSize = 1.0f;
     static constexpr float ceTickInterval = 0.15f;
     static constexpr size_t ceMaxSnakeLength = 64;
-    /// @brief Fruit-eat burst tint - see step()'s own mParticleBursts.spawn()
-    ///        call and particle_emitters/fruit_eat.xml's own doc comment on why
-    ///        this is a bright gold rather than the fruit sprite's own red.
     static constexpr glm::vec3 ceFruitEatColor{1.0f, 0.95f, 0.5f};
 
     std::shared_ptr<IFontAsset> mFontAsset;
@@ -64,49 +61,21 @@ private:
     std::shared_ptr<IAudioAsset> mPickupSfx;
     std::shared_ptr<IAudioAsset> mLoseSfx;
 
-    /// @brief The shared atlas every RSprite in this game samples "white" from
-    ///        - this game's flat-tinted look just means sampling a region
-    ///        that's always (1,1,1,1), letting the existing `color` tint alone
-    ///        determine the visible result. See materials/sprite.xml's
-    ///        own doc comment for why this is the same shared atlas
-    ///        Breakout/RPG also draw from.
     std::shared_ptr<ITextureAtlasAsset> mSpriteAtlas;
 
-    /// @brief Declarative shader/pipeline-state/texture source for mPipeline -
-    ///        see materials/snake_sprite.xml. Loaded here (constructor) rather
-    ///        than onAttach() since IMaterialAsset::instantiate() (which needs
-    ///        an IRenderer, only available in onAttach()) is the only step that
-    ///        actually needs deferring; the asset load itself doesn't.
     std::shared_ptr<IMaterialAsset> mSpriteMaterialAsset;
 
-    /// @brief Burst spawned wherever the snake's head reaches the food cell -
-    ///        see particle_emitters/fruit_eat.xml and step()'s own `if (grew)`
-    ///        branch.
     std::shared_ptr<IParticleEmitterAsset> mFruitEatEmitterAsset;
 
     std::shared_ptr<IPipeline> mPipeline;
 
-    /// @brief Hand-built (not Material-XML-driven) - see BreakoutLayer's own
-    ///        identically-reasoned mParticlePipelineDesc doc comment.
     PipelineDesc mParticlePipelineDesc;
     std::shared_ptr<IPipeline> mParticlePipeline;
-    /// @brief The ONE texture every burst in this layer draws with, bound ONCE
-    ///        into mParticlePipeline's single "diffuseTexture" descriptor slot
-    ///        and owned here for the whole layer's lifetime - see
-    ///        BreakoutLayer's own identically-reasoned mParticleTexture doc
-    ///        comment (every burst is initialized via
-    ///        RParticleEmitter::onInitSharedTexture() instead of onInit(), so
-    ///        none of them ever independently create or destroy a texture
-    ///        bound to this shared slot).
     std::unique_ptr<ITexture> mParticleTexture;
-    ParticleBurstPool mParticleBursts;
+    BurstPool mParticleBursts;
 
     std::shared_ptr<VulkanOrthographicCamera> mOrthoCamera;
 
-    /// @brief Fixed-size pool of segment sprites, reused rather than
-    ///        created/destroyed as the snake grows/restarts - onRender() only
-    ///        draws the first mSnake.size() of them, repositioned to match the
-    ///        snake's current body cells every tick.
     std::vector<std::unique_ptr<RSprite>> mSegments;
     std::unique_ptr<RSprite> mFood;
     std::unique_ptr<ScreenTextLabel> mHud;
@@ -118,9 +87,6 @@ private:
     float mTickAccumulator = 0.0f;
     int mScore = 0;
     bool mRoundOver = false;
-    /// @brief Set from onKeyboard() (Enter, while mRoundOver), consumed by the
-    ///        next onUpdate() - resetRound() needs IRenderer&, which onKeyboard()
-    ///        doesn't receive, so the actual restart is deferred one frame
     bool mRestartRequested = false;
     bool mPaused = false;
 
@@ -233,16 +199,13 @@ private:
     }
 
 public:
-    /// @brief Construct the layer
-    /// @param fontAsset Font for the HUD label - must outlive this layer
-    /// @param windowWidth The main window's width, in pixels
-    /// @param windowHeight The main window's height, in pixels
-    /// @param resourceManager Used once here to load this layer's sound effects -
-    ///                        not stored past the constructor
-    /// @param audioSystem Plays this layer's sound effects - must outlive this
-    ///                    layer
-    /// @param audioSettings Read for sfxVolume on every sound effect - must
-    ///                       outlive this layer
+    /// @brief Construct the layer.
+    /// @param fontAsset Font for the HUD label.
+    /// @param windowWidth Main window width in pixels.
+    /// @param windowHeight Main window height in pixels.
+    /// @param resourceManager Resource manager for asset loading.
+    /// @param audioSystem Audio system.
+    /// @param audioSettings Audio settings.
     SnakeLayer(std::shared_ptr<IFontAsset> fontAsset, uint32_t windowWidth, uint32_t windowHeight,
                ResourceManager& resourceManager, AudioSystem& audioSystem, AudioSettings& audioSettings)
         : mFontAsset(std::move(fontAsset)), mWindowWidth(windowWidth), mWindowHeight(windowHeight),
@@ -260,20 +223,13 @@ public:
         return mPaused;
     }
 
-    /// @brief Consumed by the next onUpdate() (see mRestartRequested's own doc
-    ///        comment) - resetRound() needs IRenderer&, which this method
-    ///        doesn't receive
     void reset() override {
         mRestartRequested = true;
     }
 
     void onAttach(IRenderer& renderer) override {
-        // Pipeline comes from materials/snake_sprite.xml.
         mPipeline = mSpriteMaterialAsset->instantiate(renderer).pipeline;
 
-        // Hand-built - see BreakoutLayer's identically-reasoned
-        // mParticlePipelineDesc doc comment for why a Material can't express
-        // this.
         auto particleVertexShader = renderer.loadShader(IShader::Stage::Vertex, AssetId{"shader.particle_vert"});
         auto particleFragmentShader = renderer.loadShader(IShader::Stage::Fragment, AssetId{"shader.particle_frag"});
         mParticlePipelineDesc = PipelineDesc{}
@@ -286,8 +242,6 @@ public:
         mParticlePipeline = renderer.getPipeline(mParticlePipelineDesc);
         if (not mParticlePipeline) mParticlePipeline = renderer.createPipeline(mParticlePipelineDesc);
 
-        // See mParticleTexture's own doc comment - bound ONCE, here, for the
-        // whole layer's lifetime.
         mParticleTexture = mFruitEatEmitterAsset->getData()->textureAsset->instantiate(
             *mParticlePipeline, "diffuseTexture", ITexture::Filter::Linear);
 
@@ -303,7 +257,6 @@ public:
         glm::vec2 segmentSize(ceCellSize * 0.9f, ceCellSize * 0.9f);
         mSegments.reserve(ceMaxSnakeLength);
         for (size_t i = 0; i < ceMaxSnakeLength; ++i) {
-            // Head slightly brighter than the body, purely cosmetic.
             glm::vec3 color = (i == 0) ? glm::vec3(0.4f, 1.0f, 0.5f) : glm::vec3(0.25f, 0.75f, 0.35f);
             auto segment =
                 std::make_unique<RSprite>(mPipeline, glm::vec2(0.0f), segmentSize, mSpriteAtlas, whiteUV, color);
@@ -311,9 +264,6 @@ public:
             mSegments.push_back(std::move(segment));
         }
 
-        // Uses fruit_1.png art (see atlases/sprite_atlas.xml's "fruit" region)
-        // - color stays white so the sprite's own art shows through
-        // unmodified.
         mFood = std::make_unique<RSprite>(mPipeline, glm::vec2(0.0f), glm::vec2(ceCellSize * 0.8f), mSpriteAtlas,
                                           fruitUV, glm::vec3(1.0f));
         mFood->onInit(renderer);
@@ -340,14 +290,18 @@ public:
         pushCameraTo(*mPipeline, renderer);
         size_t count = std::min(mSnake.size(), mSegments.size());
         for (size_t i = 0; i < count; ++i) {
-            mSegments[i]->onRender(*mPipeline);
+            Aello::submitDrawCommands(*mPipeline, *mSegments[i]);
         }
-        mFood->onRender(*mPipeline);
+        Aello::submitDrawCommands(*mPipeline, *mFood);
         mPipeline->unbind(renderer);
 
         mParticlePipeline->bind(renderer);
         pushCameraTo(*mParticlePipeline, renderer);
-        mParticleBursts.render(*mParticlePipeline);
+        std::vector<DrawCommand> burstCommands;
+        mParticleBursts.collectDrawCommands(burstCommands);
+        for (const DrawCommand& command : burstCommands) {
+            Aello::submitDrawCommand(*mParticlePipeline, command);
+        }
         mParticlePipeline->unbind(renderer);
 
         mHud->onRender(renderer);

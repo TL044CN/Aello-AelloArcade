@@ -14,11 +14,9 @@
 
 #include <Aello/Resource/IFontAsset.hpp>
 
-#include <Aello_GUI/Containers/Panel.hpp>
-#include <Aello_GUI/Controls/Button.hpp>
+#include <Aello_GUI/Containers/PanelBuilder.hpp>
 #include <Aello_GUI/Controls/Label.hpp>
 #include <Aello_GUI/Core/PopupWindow.hpp>
-#include <Aello_GUI/Layout/BoxSizer.hpp>
 
 #include <glm/glm.hpp>
 
@@ -29,21 +27,14 @@
 
 namespace Aello {
 
-/// @brief Builds a whole Aello::GUI::GUILayer via GUI::PopupWindow whose one
-///        Panel - centered, hidden until opened - lists a merchant's items,
-///        one Label each. Modeled directly on SettingsWindow.hpp's shape.
-/// @details No purchase/currency logic - there is no inventory/gold system
-///          anywhere in this codebase to hook a transaction into; this is
-///          display-only for v1, toggled by RpgLayer's own activate
-///          interaction (see RpgLayer::onKeyboard()).
+/// @brief Merchant shop popup listing buyable items.
 class MerchantShopWindow : public GUI::PopupWindow {
 public:
-    /// @brief Construct the shop popup and its GUILayer
-    /// @param width The main window's width, in pixels
-    /// @param height The main window's height, in pixels
-    /// @param font Font for this popup's own widget labels - must outlive this
-    ///             window
-    /// @param items The items to list - built once, statically, at construction
+    /// @brief Construct the shop popup.
+    /// @param width Main window width in pixels.
+    /// @param height Main window height in pixels.
+    /// @param font Font for popup labels.
+    /// @param items Items to display.
     MerchantShopWindow(uint32_t width, uint32_t height, std::shared_ptr<IFontAsset> font,
                        const std::vector<Item>& items)
         : PopupWindow(width, height, std::move(font)) {
@@ -51,25 +42,15 @@ public:
         glm::vec2 panelPos((static_cast<float>(width) - kPanelSize.x) * 0.5f,
                            (static_cast<float>(height) - kPanelSize.y) * 0.5f);
 
-        auto panel = std::make_unique<GUI::Panel>();
-        GUI::IWidget* panelPtr = panel.get();
-        panel->setRect(GUI::Rect{panelPos, kPanelSize});
-        panel->setSizer(std::make_unique<GUI::BoxSizer>(GUI::Orientation::Vertical));
-
-        panel->addChild(std::make_unique<GUI::Label>(mFont, "Merchant"), 0.0f, 8.0f);
+        GUI::PanelBuilder builder(mFont);
+        builder.rect(GUI::Rect{panelPos, kPanelSize}).vertical(8.0f).label("Merchant");
 
         for (const Item& item : items) {
-            std::string line = std::format("{} — {}g", item.name, item.price);
-            panel->addChild(std::make_unique<GUI::Label>(mFont, line), 0.0f, 6.0f);
+            builder.add(std::make_unique<GUI::Label>(mFont, std::format("{} — {}g", item.name, item.price)), 0.0f,
+                        6.0f);
         }
 
-        auto closeButton = std::make_unique<GUI::Button>(mFont, "Close");
-        closeButton->setOnClick([panelPtr]() {
-            panelPtr->setVisible(false);
-        });
-        panel->addChild(std::move(closeButton), 0.0f, 8.0f);
-
-        setRoot(std::move(panel));
+        setRoot(builder.closeButton("Close").build());
         mRoot->setVisible(false);
     }
 };

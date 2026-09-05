@@ -25,6 +25,8 @@
 #include <cmath>
 #include <format>
 
+#include <Aello/Renderer/Scene/DrawCommand.hpp>
+
 namespace Aello {
 
 RpgLayer::RpgLayer(std::shared_ptr<IFontAsset> fontAsset, uint32_t windowWidth, uint32_t windowHeight,
@@ -490,24 +492,24 @@ void RpgLayer::onRender(IRenderer& renderer) {
     pushCameraTo(*mFloorPipeline, renderer);
     pushLightsTo(*mFloorPipeline);
     for (auto& tile : mFloorSprites)
-        tile->onRender(*mFloorPipeline);
+        Aello::submitDrawCommands(*mFloorPipeline, *tile);
     for (auto& wall : mBorderWalls)
-        wall->onRender(*mFloorPipeline);
+        Aello::submitDrawCommands(*mFloorPipeline, *wall);
     mFloorPipeline->unbind(renderer);
 
     mSpritePipeline->bind(renderer);
     pushCameraTo(*mSpritePipeline, renderer);
     pushLightsTo(*mSpritePipeline);
     for (auto& obstacle : mObstacleSprites)
-        obstacle->onRender(*mSpritePipeline);
+        Aello::submitDrawCommands(*mSpritePipeline, *obstacle);
     for (auto& npc : mNpcs)
-        npc->onRender(*mSpritePipeline);
+        Aello::submitDrawCommands(*mSpritePipeline, *npc);
     for (auto& enemy : mEnemies) {
-        if (enemy->isVisible()) enemy->onRender(*mSpritePipeline);
+        if (enemy->isVisible()) Aello::submitDrawCommands(*mSpritePipeline, *enemy);
     }
-    mPlayer->onRender(*mSpritePipeline);
+    Aello::submitDrawCommands(*mSpritePipeline, *mPlayer);
     for (auto& projectile : mProjectiles)
-        projectile->onRender(*mSpritePipeline);
+        Aello::submitDrawCommands(*mSpritePipeline, *projectile);
     mSpritePipeline->unbind(renderer);
 
     mHud->onRender(renderer);

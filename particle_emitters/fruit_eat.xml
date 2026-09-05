@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Snake fruit-eat burst - color-neutral by design (Start/End are pure white
-  fading dim/transparent). The actual hue comes from a runtime colorTint (see
-  RParticleEmitter's own constructor doc comment), passed in by
-  SnakeLayer::step() as a bright gold - a reward sparkle reads better than a
-  same-hue blend the player can barely see against the red apple it's
-  celebrating, so it's deliberately NOT tinted to match the fruit sprite's own
-  color. Spawned via ParticleBurstPool::spawn() whenever the snake's head
-  reaches the food cell (see BreakoutLayer.hpp's brick_break.xml for the same
-  instant-burst-via-high-EmissionRate technique).
+  Snake fruit-eat burst. Start and End are pure white that fades dim and
+  transparent, so the asset carries no hue of its own. The hue comes from a
+  runtime colorTint (see RParticleEmitter's constructor doc comment).
+  SnakeLayer::step() passes a bright gold. A reward sparkle reads better than a
+  same-hue blend against the red apple, so the burst does not match the fruit
+  sprite color.
+
+  Emission mode is Burst. The emitter spawns count particles once, then stops.
+  BurstPool starts one burst when the snake head reaches the food cell.
 -->
 <ParticleEmitter>
-    <EmissionRate>500.0</EmissionRate>
+    <EmissionRate>0.0</EmissionRate>
     <MaxParticles>14</MaxParticles>
+    <Emission mode="Burst" count="14"/>
 
     <Lifetime min="0.3" max="0.5"/>
 

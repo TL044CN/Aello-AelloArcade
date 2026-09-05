@@ -36,7 +36,7 @@ struct BrickRef : Aello::IComponent {
     class Brick* brick = nullptr;
 };
 
-/// @brief A destructible brick: owns its sprite, physics entity, and hit state
+/// @brief A destructible brick sprite and physics entity.
 class Brick : public Aello::RSprite {
 private:
     std::vector<UVRect> mStateUVs;
@@ -49,20 +49,20 @@ private:
 
 public:
     struct ConstructionParams {
-        std::shared_ptr<IPipeline> pipeline;            ///< Pipeline to render the brick through
-        std::shared_ptr<ITextureAtlasAsset> atlasAsset; ///< Texture atlas asset to get the brick's sprite from
-        std::vector<UVRect> stateUVs;                   ///< UV rectangles in the atlas for the brick's damage states
-        glm::vec2 center;                               ///< Initial center position of the brick in world space
-        glm::vec2 size;                                 ///< Size of the brick in world space
-        glm::vec3 baseColor;                            ///< Base color of the brick
-        uint8_t maxHits;                                ///< Maximum hits before the brick breaks
+        std::shared_ptr<IPipeline> pipeline;            ///< Pipeline to render through.
+        std::shared_ptr<ITextureAtlasAsset> atlasAsset; ///< Texture atlas asset.
+        std::vector<UVRect> stateUVs;                   ///< UV rectangles for damage states.
+        glm::vec2 center;                               ///< Initial center position.
+        glm::vec2 size;                                 ///< Brick size.
+        glm::vec3 baseColor;                            ///< Base color.
+        uint8_t maxHits;                                ///< Maximum hits before break.
     };
 
-    /// @brief Construct a brick with the given parameters
-    /// @param params Construction parameters for the brick
+    /// @brief Construct a brick.
+    /// @param params Construction parameters.
     Brick(const ConstructionParams& params);
 
-    /// @brief Register this brick's collider/rigidbody entity in `world`
+    /// @brief Register the brick's physics entity.
     void attachPhysics(Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
 
     Aello::Entity entity() const;
@@ -71,15 +71,14 @@ public:
     bool isAlive() const;
     const glm::vec3& baseColor() const;
 
-    /// @brief Apply one hit - breaks (removing this brick's collider) once
-    ///        hits remaining reaches zero
-    /// @return True if this hit broke the brick
+    /// @brief Apply one hit to the brick.
+    /// @return True if this hit broke the brick.
     bool onHit(IPipeline& pipeline, Aello::Physics::PhysicsWorld& world);
 
-    /// @brief Reset to full hits, undamaged frame, and a live collider
+    /// @brief Reset to full hits and undamaged state.
     void reset(IPipeline& pipeline, Aello::Physics::PhysicsWorld& world, const glm::vec3& colliderHalfExtents);
 
-    /// @brief Callback fired once, synchronously, when this brick breaks
+    /// @brief Set the callback when the brick breaks.
     void setOnBreak(std::function<void(Brick&)> callback);
 };
 

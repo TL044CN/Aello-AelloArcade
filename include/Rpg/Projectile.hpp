@@ -20,24 +20,27 @@
 
 namespace Aello {
 
-/// @brief A straight-line flying projectile: advances by velocity each frame
-///        and reports when it should be removed (out of range or a hit)
+/// @brief A straight-line flying projectile sprite.
 class Projectile : public Aello::RSprite {
 private:
     glm::vec2 mVelocity;
     float mTraveledDistance = 0.0f;
 
 public:
-    /// @details Always constructs with a null atlas: RSprite::onInit()
-    ///          otherwise rewrites the shared pipeline's one texture
-    ///          descriptor mid-game, corrupting any in-flight frame still
-    ///          using it. `uvRect`/`tint` still come from the caller.
+    /// @param pipeline Pipeline for rendering.
+    /// @param startPosition Initial position.
+    /// @param velocity Velocity per second.
+    /// @param size Sprite size.
+    /// @param uvRect Texture coordinates.
+    /// @param tint Color tint.
     Projectile(std::shared_ptr<IPipeline> pipeline, const glm::vec2& startPosition, const glm::vec2& velocity,
                const glm::vec2& size, const UVRect& uvRect, const glm::vec3& tint);
 
-    /// @return True once traveled maxRange and should be removed
+    /// @brief Update projectile position.
+    /// @return True once max range is reached.
     bool update(float deltaTime, IPipeline& pipeline, float maxRange);
 
+    /// @brief Check if the projectile hit a target.
     bool checkHit(const glm::vec2& target, float hitRadius) const;
 };
 

@@ -14,28 +14,17 @@
 
 namespace Aello {
 
-/// @brief An ILayer whose simulation (movement/physics/timers) can be frozen
-///        independently of whether it's drawn, and reset back to its starting
-///        state
-/// @details Distinct from ILayer::setActive(false), which also stops
-///          onRender() - a paused game should stay visible, frozen, behind
-///          the pause menu. Each of Breakout/Snake/RpgLayer implements this
-///          by checking isPaused() at the top of its own onUpdate().
+/// @brief A layer whose simulation can be frozen independently of rendering.
 class IPausableLayer : public ILayer {
 public:
-    /// @brief Freeze or resume this layer's simulation
-    /// @param paused True to stop onUpdate() from advancing anything
+    /// @brief Freeze or resume the layer's simulation.
+    /// @param paused True to stop updates from advancing simulation.
     virtual void setPaused(bool paused) = 0;
 
-    /// @brief Whether this layer's simulation is currently frozen
+    /// @brief Whether the layer's simulation is currently frozen.
     virtual bool isPaused() const = 0;
 
-    /// @brief Reset this layer back to a fresh starting state (score/lives/
-    ///        position/etc.), as if just attached
-    /// @details Called on every game layer - not just whichever is currently
-    ///          active - whenever PauseMenuLayer's "Main Menu" button returns to
-    ///          the main menu, so re-entering any of them later always starts
-    ///          clean. Safe to call on an inactive layer.
+    /// @brief Reset the layer to its initial state.
     virtual void reset() = 0;
 };
 

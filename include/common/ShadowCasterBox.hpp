@@ -21,17 +21,7 @@ namespace Aello {
 
 class IRenderer;
 
-/// @brief An axis-aligned, position-only 3D box extruded upward from the
-///        ground plane (Z=0) - RpgLayer's shadow-caster geometry, drawn only
-///        into the point-light shadow-cast pass
-/// @details One vertex buffer is safely drawn through any of RpgLayer's (up
-///          to 4) point shadow-cast pipelines, since they all share the same
-///          position-only shaders/vertex layout, differing only in which
-///          render target they're bound to. mPipeline is whichever pipeline
-///          this box's GPU buffer lives under (create/update/destroy route
-///          through it); onShadowPass() takes the pipeline to actually draw
-///          through as an explicit parameter, since that's a different one
-///          every call.
+/// @brief An invisible position-only box for shadow casting.
 class RShadowCasterBox {
 private:
     std::shared_ptr<IPipeline> mPipeline;
@@ -41,34 +31,27 @@ private:
     float mHeight;
 
 public:
-    /// @brief Construct a shadow-caster box
-    /// @param pipeline Any one of RpgLayer's point shadow-cast pipelines -
-    ///                 this box's vertex buffer is created against it, but
-    ///                 (see this class's own doc comment) can be drawn
-    ///                 through any of the others too
-    /// @param center World-space (X/Y) center of the box's footprint
-    /// @param footprint World-space width/depth of the box's footprint
-    /// @param height World-space height, extruded from Z=0 upward
+    /// @brief Construct a shadow-caster box.
+    /// @param pipeline Shadow-cast pipeline for the vertex buffer.
+    /// @param center World-space center of the box footprint.
+    /// @param footprint World-space width and depth.
+    /// @param height World-space height from Z=0 upward.
     RShadowCasterBox(std::shared_ptr<IPipeline> pipeline, const glm::vec2& center, const glm::vec2& footprint,
                      float height)
         : mPipeline(std::move(pipeline)), mCenter(center), mFootprint(footprint), mHeight(height) {}
 
+    /// @brief Initialize the box on the GPU.
     void onInit(IRenderer& renderer);
+
+    /// @brief Clean up GPU resources.
     void onDestroy(IRenderer& renderer);
 
-    /// @brief Move this box to a new world-space (X/Y) center and re-upload
-    ///        its vertex data - only the player's box ever needs this (NPCs/
-    ///        crates are static, built once in onInit() and never touched
-    ///        again)
-    /// @param center The new world-space center
+    /// @brief Move the box to a new position and update vertex data.
+    /// @param center New world-space center.
     void setCenter(const glm::vec2& center);
 
-    /// @brief Draw this box's geometry into `shadowCastPipeline` - caller has
-    ///        already bound it and pushed its faceViewProj/lightPosition push
-    ///        constants
-    /// @param shadowCastPipeline The (already-bound) point shadow-cast
-    ///                           pipeline to draw through - need not be the
-    ///                           same instance this box was constructed with
+    /// @brief Draw the box to the shadow-cast pipeline.
+    /// @param shadowCastPipeline Pipeline to draw through.
     void onShadowPass(IPipeline& shadowCastPipeline);
 };
 

@@ -47,11 +47,7 @@
 
 namespace Aello {
 
-/// @brief A small top-down tile map: player, a Guard/Merchant, and several
-///        roaming Orc enemies. Player/Enemy/Npc/Projectile each own their own
-///        rendering, movement, animation, and (Enemy/Player) input/AI/combat
-///        decisions - this layer orchestrates the collection of them (world
-///        layout, collision, camera, lighting, spawning, HUD).
+/// @brief RPG-like top-down game mode.
 class RpgLayer : public IPausableLayer {
 private:
     static constexpr int ceGridCols = 16;
@@ -109,7 +105,6 @@ private:
     std::mt19937 mRng{std::random_device{}()};
 
     std::vector<std::unique_ptr<Projectile>> mProjectiles;
-    /// @brief Seconds remaining per enemy awaiting respawn
     std::vector<float> mRespawnTimers;
 
     std::shared_ptr<IFontAsset> mFontAsset;
@@ -156,20 +151,15 @@ private:
     std::unique_ptr<Player> mPlayer;
     std::unique_ptr<RShadowCasterBox> mPlayerShadowCaster;
 
-    /// @brief Guard and Merchant only - static, grid-locked, no combat
     std::vector<std::unique_ptr<Npc>> mNpcs;
-    /// @brief Index-aligned with mNpcs (Guard=0, Merchant=1)
     std::vector<std::unique_ptr<RShadowCasterBox>> mNpcShadowCasters;
 
-    /// @brief Identity-compared in onShadowPass() to skip a light's own
-    ///        nearby actor's self-shadow
     std::shared_ptr<PointLight> mPlayerTorch;
     std::shared_ptr<PointLight> mMerchantTorch;
     std::shared_ptr<PointLight> mGuardTorch;
 
     std::vector<std::unique_ptr<Enemy>> mEnemies;
 
-    /// @brief The NPC entity the player is currently adjacent to, or null
     Aello::Entity mAdjacentEntity;
     std::string mInteractionMessage;
 

@@ -19,28 +19,21 @@
 
 class MyApp : public Aello::Application {
 private:
-    /// @brief Live-adjustable SFX/music volume - a plain default-constructed
-    ///        member (needs nothing from onInit()'s runtime state), referenced by
-    ///        every game layer, MusicController, and SettingsWindow's sliders for
-    ///        the application's whole lifetime.
+    /// @brief Live audio volume settings.
     Aello::AudioSettings mAudioSettings;
 
-    /// @brief Owned here (not a local in onInit()) since Aello::PauseMenuLayer
-    ///        keeps a reference to it for the application's whole lifetime - a
-    ///        stack-local in onInit() would dangle the moment onInit() returns.
+    /// @brief The application's music controller.
     std::unique_ptr<Aello::MusicController> mMusic;
 
 public:
-    /// @brief Initializes the application
-    /// @details Builds the window/renderer, all three game layers, the scene
-    ///          manager grouping them, and the always-visible main menu window.
+    /// @brief Initialize the application.
     void onInit() override;
 
-    /// @brief Updates every active layer
-    /// @param deltaTime The time elapsed since the last update
+    /// @brief Update all active layers.
+    /// @param deltaTime The elapsed time since the last update in seconds.
     void onUpdate(float deltaTime) override;
 
-    /// @brief Shuts down the application
+    /// @brief Shut down the application.
     void onShutdown() override;
 };
 

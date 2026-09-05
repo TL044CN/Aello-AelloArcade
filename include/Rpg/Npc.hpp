@@ -25,7 +25,7 @@
 
 namespace Aello {
 
-/// @brief A grid-locked, static NPC
+/// @brief A static NPC sprite on the tile grid.
 class Npc : public Aello::RSprite {
 protected:
     Aello::Entity mEntity;
@@ -37,11 +37,15 @@ public:
         const glm::vec2& center, const glm::vec2& size, std::string name, const glm::ivec2& cell,
         const glm::vec3& color = glm::vec3(1.0f));
 
-    /// @brief Registers GridPosition/Actor/SpriteRef components in `registry`
+    /// @brief Register the NPC's entity components.
     void attachEntity(IRenderer& renderer, Aello::Registry& registry);
 
     Aello::Entity entity() const;
+
+    /// @brief Get the NPC's grid cell.
     const glm::ivec2& cell() const;
+
+    /// @brief Get the NPC's display name.
     const std::string& name() const;
 };
 

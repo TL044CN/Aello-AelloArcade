@@ -20,11 +20,8 @@
 #include <Aello/Renderer/IRenderer.hpp>
 #include <Aello/Resource/IFontAsset.hpp>
 
-#include <Aello_GUI/Containers/Panel.hpp>
-#include <Aello_GUI/Controls/Button.hpp>
-#include <Aello_GUI/Controls/Label.hpp>
+#include <Aello_GUI/Containers/PanelBuilder.hpp>
 #include <Aello_GUI/Core/GUILayer.hpp>
-#include <Aello_GUI/Layout/BoxSizer.hpp>
 
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
@@ -35,17 +32,7 @@
 
 namespace Aello {
 
-/// @brief ESC opens/closes this menu while a game is active; while open, every
-/// game
-///        layer is frozen (see IPausableLayer) but stays drawn, and every other
-///        key is swallowed so it can't leak through to the paused game
-///        underneath
-/// @details Owns its own internal GUI::GUILayer (composition, not a separate
-/// pushed
-///          layer - every ILayer method below just forwards to it) purely so
-///          this one class can also intercept the raw ESC key, which isn't a
-///          GUI concern at all. Its panel is a plain Aello::GUI::Panel (no
-///          title bar), centered, hidden until opened.
+/// @brief A pause menu that opens with ESC and freezes the active game layer.
 class PauseMenuLayer : public ILayer {
 private:
     std::unique_ptr<GUI::GUILayer> mGuiLayer;
@@ -58,11 +45,6 @@ private:
     MusicController& mMusic;
     bool mPaused = false;
 
-    /// @brief Unpause state only - does NOT touch music, since backToMainMenu()
-    ///        below also calls this but wants the opposite (stopped, not resumed)
-    ///        music state. Callers that mean "the player is continuing to play"
-    ///        (the Resume button, ESC while already paused) call mMusic.resume()
-    ///        themselves right after calling this.
     void resume() {
         mPaused = false;
         mPanel->setVisible(false);
@@ -80,23 +62,15 @@ private:
     }
 
 public:
-    /// @brief Construct the pause menu and its internal GUILayer
-    /// @param width The main window's width, in pixels
-    /// @param height The main window's height, in pixels
-    /// @param font Font for this menu's own widget labels - must outlive this
-    ///             layer
-    /// @param sceneManager Used for "Main Menu" (activateScene(0)) and to tell
-    ///                     whether a game is even active (nothing to pause on
-    ///                     the blank main menu screen) - must outlive this layer
-    /// @param gameLayers Every pausable game layer - frozen/resumed together
-    ///                   regardless of which one is actually active, since an
-    ///                   inactive layer's own onUpdate()/onRender() never run
-    ///                   anyway (see Application::run()'s isActive() gating)
-    /// @param mainMenuPanel Re-shown by "Main Menu" - must outlive this layer
-    /// @param settingsPanel Shown by "Settings" - must outlive this layer
-    /// @param music Paused (in place) while paused, resumed by Resume/ESC-close,
-    ///              and stopped outright by "Main Menu" - must outlive this
-    ///              layer
+    /// @brief Construct the pause menu.
+    /// @param width Main window width in pixels.
+    /// @param height Main window height in pixels.
+    /// @param font Font for menu labels.
+    /// @param sceneManager Scene manager.
+    /// @param gameLayers Pausable game layers.
+    /// @param mainMenuPanel Main menu panel to show on "Main Menu".
+    /// @param settingsPanel Settings panel to show.
+    /// @param music Music controller.
     PauseMenuLayer(uint32_t width, uint32_t height, std::shared_ptr<IFontAsset> font, SceneManagerLayer& sceneManager,
                    std::vector<IPausableLayer*> gameLayers, GUI::IWidget* mainMenuPanel, GUI::IWidget* settingsPanel,
                    MusicController& music)
@@ -108,30 +82,24 @@ public:
         glm::vec2 panelPos((static_cast<float>(width) - kPanelSize.x) * 0.5f,
                            (static_cast<float>(height) - kPanelSize.y) * 0.5f);
 
-        auto panel = std::make_unique<GUI::Panel>();
-        panel->setRect(GUI::Rect{panelPos, kPanelSize});
-        panel->setSizer(std::make_unique<GUI::BoxSizer>(GUI::Orientation::Vertical));
-
-        panel->addChild(std::make_unique<GUI::Label>(font, "Paused"), 0.0f, 8.0f);
-
-        auto resumeButton = std::make_unique<GUI::Button>(font, "Resume");
-        resumeButton->setOnClick([this]() {
-            resume();
-            mMusic.resume();
-        });
-        panel->addChild(std::move(resumeButton), 0.0f, 8.0f);
-
-        auto settingsButton = std::make_unique<GUI::Button>(font, "Settings");
-        settingsButton->setOnClick([this]() {
-            mSettingsPanel->setVisible(true);
-        });
-        panel->addChild(std::move(settingsButton), 0.0f, 8.0f);
-
-        auto mainMenuButton = std::make_unique<GUI::Button>(font, "Main Menu");
-        mainMenuButton->setOnClick([this]() {
-            backToMainMenu();
-        });
-        panel->addChild(std::move(mainMenuButton), 0.0f, 8.0f);
+        auto panel = GUI::PanelBuilder(font)
+                         .rect(GUI::Rect{panelPos, kPanelSize})
+                         .vertical(8.0f)
+                         .label("Paused")
+                         .button("Resume",
+                                 [this]() {
+                                     resume();
+                                     mMusic.resume();
+                                 })
+                         .button("Settings",
+                                 [this]() {
+                                     mSettingsPanel->setVisible(true);
+                                 })
+                         .button("Main Menu",
+                                 [this]() {
+                                     backToMainMenu();
+                                 })
+                         .build();
 
         mPanel = mGuiLayer->addWidget(std::move(panel));
         mPanel->setVisible(false);
@@ -177,9 +145,7 @@ public:
         return mGuiLayer->onWindowResize(event);
     }
 
-    /// @brief ESC opens the menu (only while a game is active) or closes it if
-    ///        already open; every other key is swallowed while open so it can't
-    ///        reach the paused game layer underneath
+    /// @brief Toggle the pause menu with ESC.
     bool onKeyboard(const KeyboardEvent& event) override {
         if (event.getKey() == GLFW_KEY_ESCAPE && event.getAction() == GLFW_PRESS) {
             if (mPaused) {
