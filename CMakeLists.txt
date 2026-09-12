@@ -32,6 +32,9 @@ set_target_properties(Aello_Arcade PROPERTIES
 # Compile HLSL shaders to SPIR-V (see AelloEngine/CMakeFiles/shaders.cmake)
 aello_add_shaders(Aello_Arcade ${CMAKE_CURRENT_SOURCE_DIR}/shaders)
 
+# Compile the engine's runtime shaders (tonemap, fullscreen quad, shadow cast)
+aello_add_engine_runtime_shaders(Aello_Arcade)
+
 # Copy texture assets to the build directory (see AelloEngine/CMakeFiles/textures.cmake)
 aello_add_textures(Aello_Arcade ${CMAKE_CURRENT_SOURCE_DIR}/textures)
 

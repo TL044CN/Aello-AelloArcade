@@ -12,7 +12,6 @@
 #pragma once
 
 #include "Rpg/Components.hpp"
-#include "common/ShadowCasterBox.hpp"
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
 #include <Aello/Renderer/IPipeline.hpp>
@@ -53,7 +52,6 @@ class Enemy : public Aello::RSprite {
 private:
     Aello::Entity mEntity;
     Aello::Registry* mRegistry = nullptr;
-    std::unique_ptr<RShadowCasterBox> mShadowCaster;
     bool mVisible = true;
 
     AtlasAnimation mIdleAnim;
@@ -93,13 +91,11 @@ public:
 
     /// @brief Register the enemy's entity components.
     /// @param maxHealth Initial health value.
-    void attachEntity(IRenderer& renderer, Aello::Registry& registry, std::shared_ptr<IPipeline> shadowCastPipeline,
-                      const glm::vec2& casterFootprint, float casterHeight, int maxHealth);
+    void attachEntity(IRenderer& renderer, Aello::Registry& registry, int maxHealth);
 
     Aello::Entity entity() const;
 
     void onDestroy(IRenderer& renderer) override;
-    void onShadowPass(IPipeline& shadowCastPipeline);
 
     /// @brief Advance the AI state machine.
     void updateAI(float deltaTime, IPipeline& pipeline, const glm::vec2& playerPos,

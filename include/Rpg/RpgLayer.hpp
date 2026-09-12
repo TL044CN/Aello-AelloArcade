@@ -17,14 +17,11 @@
 #include "Rpg/Projectile.hpp"
 #include "common/AudioSettings.hpp"
 #include "common/IPausableLayer.hpp"
-#include "common/ShadowCasterBox.hpp"
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
 #include <Aello/Core/AudioSystem.hpp>
 #include <Aello/Event/KeyboardEvent.hpp>
 #include <Aello/Platform/Vulkan/VulkanOrthographicCamera.hpp>
-#include <Aello/Renderer/IRenderTarget.hpp>
-#include <Aello/Renderer/LightRegistry.hpp>
 #include <Aello/Renderer/Renderables/ScreenTextLabel.hpp>
 #include <Aello/Resource/IAudioAsset.hpp>
 #include <Aello/Resource/IFontAsset.hpp>
@@ -132,9 +129,6 @@ private:
     std::shared_ptr<IPipeline> mFloorPipeline;
     std::unique_ptr<ITexture> mFloorNormalMap;
 
-    std::unique_ptr<LightRegistry> mLightRegistry;
-    std::vector<std::shared_ptr<IPipeline>> mShadowCubeCastPipelines;
-
     std::vector<std::unique_ptr<RSprite>> mFloorSprites;
     std::vector<std::unique_ptr<RSprite>> mBorderWalls;
 
@@ -144,15 +138,12 @@ private:
     };
     std::vector<ObstacleCell> mObstacleCells;
     std::vector<std::unique_ptr<RSprite>> mObstacleSprites;
-    std::vector<std::unique_ptr<RShadowCasterBox>> mObstacleShadowCasters;
 
     Aello::Registry mRegistry;
 
     std::unique_ptr<Player> mPlayer;
-    std::unique_ptr<RShadowCasterBox> mPlayerShadowCaster;
 
     std::vector<std::unique_ptr<Npc>> mNpcs;
-    std::vector<std::unique_ptr<RShadowCasterBox>> mNpcShadowCasters;
 
     std::shared_ptr<PointLight> mPlayerTorch;
     std::shared_ptr<PointLight> mMerchantTorch;
@@ -164,6 +155,15 @@ private:
     std::string mInteractionMessage;
 
     std::unique_ptr<ScreenTextLabel> mHud;
+
+    /// @brief A shared unit-cube (position filled, other attrs zero) that
+    ///        collectShadowCasters() places under each actor and obstacle so a
+    ///        flat sprite still throws a torch shadow
+    std::unique_ptr<VertexBuffer> mProxyBox;
+
+    /// @brief One entry per shadow-caster DrawCommand from the last
+    ///        collectShadowCasters() call, for the cast filter to identify by
+    std::vector<const IRenderable*> mShadowCasters;
 
     IRenderer* mRenderer = nullptr;
 
@@ -184,7 +184,6 @@ private:
     glm::vec2 pickSpawnPoint();
     void spawnEnemy(IRenderer& renderer, const glm::vec2& spawnPoint);
 
-    std::unique_ptr<RShadowCasterBox> makeActorShadowCaster(IRenderer& renderer, const glm::vec2& center);
     void updateCamera(const glm::vec2& focus);
 
 public:
@@ -198,12 +197,22 @@ public:
     void onAttach(IRenderer& renderer) override;
     void onDetach() override;
     void onDestroy(IRenderer& renderer) override;
-    void onShadowPass(IRenderer& renderer) override;
+    void onSceneRender(IRenderer& renderer) override;
+
+    /// @brief This layer draws lit sprite content
+    bool usesScenePass() const override {
+        return true;
+    }
+
     void onRender(IRenderer& renderer) override;
     void onUpdate(float deltaTime, IRenderer& renderer) override;
 
     /// @brief Forwards to every entity's InputAction component
     bool onKeyboard(const KeyboardEvent& event) override;
+
+protected:
+    /// @brief Every visible actor and obstacle casts a shadow
+    void collectShadowCasters(DrawList& out) override;
 };
 
 } // namespace Aello

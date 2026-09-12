@@ -78,14 +78,8 @@ glm::vec2 Enemy::pickRoamTarget(const glm::vec2& origin, float roamRadius, std::
     return origin;
 }
 
-void Enemy::attachEntity(IRenderer& renderer, Aello::Registry& registry,
-                         std::shared_ptr<IPipeline> shadowCastPipeline, const glm::vec2& casterFootprint,
-                         float casterHeight, int maxHealth) {
+void Enemy::attachEntity(IRenderer& renderer, Aello::Registry& registry, int maxHealth) {
     onInit(renderer);
-
-    mShadowCaster =
-        std::make_unique<RShadowCasterBox>(std::move(shadowCastPipeline), getCenter(), casterFootprint, casterHeight);
-    mShadowCaster->onInit(renderer);
 
     mRegistry = &registry;
     mEntity = registry.create();
@@ -94,12 +88,7 @@ void Enemy::attachEntity(IRenderer& renderer, Aello::Registry& registry,
 }
 
 void Enemy::onDestroy(IRenderer& renderer) {
-    if (mShadowCaster) mShadowCaster->onDestroy(renderer);
     RSprite::onDestroy(renderer);
-}
-
-void Enemy::onShadowPass(IPipeline& shadowCastPipeline) {
-    mShadowCaster->onShadowPass(shadowCastPipeline);
 }
 
 void Enemy::updateAI(float deltaTime, IPipeline& pipeline, const glm::vec2& playerPos,
@@ -113,7 +102,6 @@ void Enemy::updateAI(float deltaTime, IPipeline& pipeline, const glm::vec2& play
     auto moveTo = [&](const glm::vec2& target, float speed) {
         auto [next, arrived] = stepToward(*this, getCenter(), target, speed, deltaTime, pipeline, blocked);
         setCenter(pipeline, next);
-        mShadowCaster->setCenter(next);
         return arrived;
     };
 
