@@ -16,7 +16,7 @@
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
 #include <Aello/Platform/Vulkan/VulkanOrthographicCamera.hpp>
-#include <Aello/Core/AudioSystem.hpp>
+#include <Aello/Core/Audio.hpp>
 #include <Aello/Event/KeyboardEvent.hpp>
 #include <Aello/Renderer/IRenderer.hpp>
 #include <Aello/Renderer/PipelineDesc.hpp>
@@ -56,7 +56,6 @@ private:
     uint32_t mWindowWidth;
     uint32_t mWindowHeight;
 
-    AudioSystem& mAudioSystem;
     AudioSettings& mAudioSettings;
     std::shared_ptr<IAudioAsset> mPickupSfx;
     std::shared_ptr<IAudioAsset> mLoseSfx;
@@ -163,7 +162,7 @@ private:
 
         if (head.x < 0 || head.x >= ceGridCols || head.y < 0 || head.y >= ceGridRows) {
             mRoundOver = true;
-            mAudioSystem.play(*mLoseSfx, mAudioSettings.sfxVolume);
+            Audio::instance().playOneShot(*mLoseSfx, mAudioSettings.sfxVolume);
             updateHudText(renderer);
             return;
         }
@@ -178,7 +177,7 @@ private:
         }
         if (hitSelf) {
             mRoundOver = true;
-            mAudioSystem.play(*mLoseSfx, mAudioSettings.sfxVolume);
+            Audio::instance().playOneShot(*mLoseSfx, mAudioSettings.sfxVolume);
             updateHudText(renderer);
             return;
         }
@@ -186,7 +185,7 @@ private:
         mSnake.push_front(head);
         if (grew) {
             mScore += 10;
-            mAudioSystem.play(*mPickupSfx, mAudioSettings.sfxVolume);
+            Audio::instance().playOneShot(*mPickupSfx, mAudioSettings.sfxVolume);
             mParticleBursts.spawn(renderer, mParticlePipeline->getDescriptor(), glm::vec3(cellCenter(head), 0.0f),
                                   mFruitEatEmitterAsset, glm::vec4(ceFruitEatColor, 1.0f));
             if (mSnake.size() <= mSegments.size()) placeFood();
@@ -204,13 +203,11 @@ public:
     /// @param windowWidth Main window width in pixels.
     /// @param windowHeight Main window height in pixels.
     /// @param resourceManager Resource manager for asset loading.
-    /// @param audioSystem Audio system.
     /// @param audioSettings Audio settings.
     SnakeLayer(std::shared_ptr<IFontAsset> fontAsset, uint32_t windowWidth, uint32_t windowHeight,
-               ResourceManager& resourceManager, AudioSystem& audioSystem, AudioSettings& audioSettings)
+               ResourceManager& resourceManager, AudioSettings& audioSettings)
         : mFontAsset(std::move(fontAsset)), mWindowWidth(windowWidth), mWindowHeight(windowHeight),
-          mAudioSystem(audioSystem), mAudioSettings(audioSettings),
-          mPickupSfx(resourceManager.load<IAudioAsset>("audio/pickup.wav")),
+          mAudioSettings(audioSettings), mPickupSfx(resourceManager.load<IAudioAsset>("audio/pickup.wav")),
           mLoseSfx(resourceManager.load<IAudioAsset>("audio/lose.wav")),
           mSpriteAtlas(resourceManager.load<ITextureAtlasAsset>("atlases/sprite_atlas.xml")),
           mSpriteMaterialAsset(resourceManager.load<IMaterialAsset>("materials/snake_sprite.xml")),

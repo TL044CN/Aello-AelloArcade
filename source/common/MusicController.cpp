@@ -12,30 +12,30 @@
 
 namespace Aello {
 
-MusicController::MusicController(AudioSystem& audioSystem, std::shared_ptr<IAudioAsset> track, AudioSettings& settings)
-    : mAudioSystem(audioSystem), mTrack(std::move(track)), mSettings(settings) {}
+MusicController::MusicController(std::shared_ptr<IAudioAsset> track, AudioSettings& settings)
+    : mTrack(std::move(track)), mSettings(settings) {}
 
 void MusicController::start() {
     stop();
-    mHandle = mAudioSystem.playLooping(*mTrack, mSettings.musicVolume);
+    mHandle = Audio::instance().playLooping(*mTrack, mSettings.musicVolume);
 }
 
 void MusicController::pause() {
-    mAudioSystem.pause(mHandle);
+    Audio::instance().pause(mHandle);
 }
 
 void MusicController::resume() {
-    mAudioSystem.resume(mHandle);
+    Audio::instance().resume(mHandle);
 }
 
 void MusicController::stop() {
-    mAudioSystem.stop(mHandle);
+    Audio::instance().stop(mHandle);
     mHandle = 0;
 }
 
 void MusicController::setVolume(float volume) {
     mSettings.musicVolume = volume;
-    mAudioSystem.setVolume(mHandle, volume);
+    Audio::instance().setVolume(mHandle, volume);
 }
 
 } // namespace Aello

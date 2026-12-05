@@ -53,11 +53,10 @@ std::array<glm::vec3, 36> unitCubePositions() {
 } // namespace
 
 RpgLayer::RpgLayer(std::shared_ptr<IFontAsset> fontAsset, uint32_t windowWidth, uint32_t windowHeight,
-                   ResourceManager& resourceManager, AudioSystem& audioSystem, AudioSettings& audioSettings,
-                   std::vector<Item> merchantItems, GUI::IWidget* shopWindowRoot)
+                   ResourceManager& resourceManager, AudioSettings& audioSettings, std::vector<Item> merchantItems,
+                   GUI::IWidget* shopWindowRoot)
     : mFontAsset(std::move(fontAsset)), mWindowWidth(windowWidth), mWindowHeight(windowHeight),
-      mAudioSystem(audioSystem), mAudioSettings(audioSettings),
-      mStepSfx(resourceManager.load<IAudioAsset>("audio/step.wav")),
+      mAudioSettings(audioSettings), mStepSfx(resourceManager.load<IAudioAsset>("audio/step.wav")),
       mSpriteMaterialAsset(resourceManager.load<IMaterialAsset>("materials/sprite_lit.xml")),
       mFloorMaterialAsset(resourceManager.load<IMaterialAsset>("materials/floor_lit.xml")),
       mSpriteAtlas(resourceManager.load<ITextureAtlasAsset>("atlases/sprite_atlas.xml")),
@@ -525,7 +524,7 @@ void RpgLayer::onUpdate(float deltaTime, IRenderer& renderer) {
     bool stepped = mPlayer->update(deltaTime, *mSpritePipeline, ceCellSize, [this](const glm::vec2& pos) {
         return collidesAt(pos);
     });
-    if (stepped) mAudioSystem.play(*mStepSfx, mAudioSettings.sfxVolume);
+    if (stepped) Audio::instance().playOneShot(*mStepSfx, mAudioSettings.sfxVolume);
 
     updateCamera(mPlayer->getCenter());
 

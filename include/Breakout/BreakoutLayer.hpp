@@ -21,7 +21,7 @@
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
 #include <Aello/Platform/Vulkan/VulkanOrthographicCamera.hpp>
-#include <Aello/Core/AudioSystem.hpp>
+#include <Aello/Core/Audio.hpp>
 #include <Aello/Event/KeyboardEvent.hpp>
 #include <Aello/Renderer/IRenderer.hpp>
 #include <Aello/Renderer/PipelineDesc.hpp>
@@ -66,7 +66,6 @@ private:
     uint32_t mWindowWidth;
     uint32_t mWindowHeight;
 
-    AudioSystem& mAudioSystem;
     AudioSettings& mAudioSettings;
     std::shared_ptr<IAudioAsset> mBounceSfx;
     std::shared_ptr<IAudioAsset> mBreakSfx;
@@ -115,7 +114,7 @@ private:
 
 public:
     BreakoutLayer(std::shared_ptr<IFontAsset> fontAsset, uint32_t windowWidth, uint32_t windowHeight,
-                  ResourceManager& resourceManager, AudioSystem& audioSystem, AudioSettings& audioSettings);
+                  ResourceManager& resourceManager, AudioSettings& audioSettings);
 
     void setPaused(bool paused) override;
     bool isPaused() const override;

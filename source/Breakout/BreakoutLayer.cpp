@@ -57,10 +57,9 @@ void BreakoutLayer::resetRound() {
 }
 
 BreakoutLayer::BreakoutLayer(std::shared_ptr<IFontAsset> fontAsset, uint32_t windowWidth, uint32_t windowHeight,
-                             ResourceManager& resourceManager, AudioSystem& audioSystem, AudioSettings& audioSettings)
+                             ResourceManager& resourceManager, AudioSettings& audioSettings)
     : mFontAsset(std::move(fontAsset)), mWindowWidth(windowWidth), mWindowHeight(windowHeight),
-      mAudioSystem(audioSystem), mAudioSettings(audioSettings),
-      mBounceSfx(resourceManager.load<IAudioAsset>("audio/bounce.wav")),
+      mAudioSettings(audioSettings), mBounceSfx(resourceManager.load<IAudioAsset>("audio/bounce.wav")),
       mBreakSfx(resourceManager.load<IAudioAsset>("audio/break.wav")),
       mLoseSfx(resourceManager.load<IAudioAsset>("audio/lose.wav")),
       mWinSfx(resourceManager.load<IAudioAsset>("audio/win.wav")),
@@ -208,7 +207,7 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
                                           glm::vec3(b.getCenter(), 0.0f), mBrickBreakEmitterAsset,
                                           glm::vec4(b.baseColor(), 1.0f));
                 }
-                mAudioSystem.play(*mBreakSfx, mAudioSettings.sfxVolume);
+                Audio::instance().playOneShot(*mBreakSfx, mAudioSettings.sfxVolume);
             });
             mBricks.push_back(std::move(brick));
         }
@@ -230,7 +229,7 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
 
         if (other == mPaddle->entity()) {
             mBall->bounceOffPaddle(mWorld, mPaddle->centerX(), mPaddle->halfWidth());
-            mAudioSystem.play(*mBounceSfx, mAudioSettings.sfxVolume);
+            Audio::instance().playOneShot(*mBounceSfx, mAudioSettings.sfxVolume);
             return;
         }
 
@@ -240,7 +239,7 @@ void BreakoutLayer::onAttach(IRenderer& renderer) {
         }
 
         mBall->bounceOffSurface();
-        mAudioSystem.play(*mBounceSfx, mAudioSettings.sfxVolume);
+        Audio::instance().playOneShot(*mBounceSfx, mAudioSettings.sfxVolume);
     });
 
     mBall->reset(mWorld, mPaddle->centerX(), mPaddle->topY());
@@ -292,7 +291,7 @@ void BreakoutLayer::onUpdate(float deltaTime, IRenderer& renderer) {
     if (mPaused) return;
     if (mRoundOver) return;
 
-    std::vector<float> spectrum = mAudioSystem.getSpectrum(16);
+    std::vector<float> spectrum = Audio::instance().spectrum(16);
 
     for (const auto [index, brick] : mBricks | std::views::enumerate) {
         if (not brick->isAlive()) continue;
@@ -340,7 +339,7 @@ void BreakoutLayer::onUpdate(float deltaTime, IRenderer& renderer) {
         if (mLives <= 0) {
             mRoundOver = true;
             mWon = false;
-            mAudioSystem.play(*mLoseSfx, mAudioSettings.sfxVolume);
+            Audio::instance().playOneShot(*mLoseSfx, mAudioSettings.sfxVolume);
         } else {
             mBall->reset(mWorld, mPaddle->centerX(), mPaddle->topY());
         }
@@ -356,7 +355,7 @@ void BreakoutLayer::onUpdate(float deltaTime, IRenderer& renderer) {
     if (not anyBrickAlive) {
         mRoundOver = true;
         mWon = true;
-        mAudioSystem.play(*mWinSfx, mAudioSettings.sfxVolume);
+        Audio::instance().playOneShot(*mWinSfx, mAudioSettings.sfxVolume);
     }
 
     updateHudText(&renderer);

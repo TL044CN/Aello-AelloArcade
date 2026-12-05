@@ -19,7 +19,7 @@
 #include "common/IPausableLayer.hpp"
 #include <Aello/Renderer/Renderables/SpriteRenderable.hpp>
 
-#include <Aello/Core/AudioSystem.hpp>
+#include <Aello/Core/Audio.hpp>
 #include <Aello/Event/KeyboardEvent.hpp>
 #include <Aello/Platform/Vulkan/VulkanOrthographicCamera.hpp>
 #include <Aello/Renderer/Renderables/ScreenTextLabel.hpp>
@@ -108,7 +108,6 @@ private:
     uint32_t mWindowWidth;
     uint32_t mWindowHeight;
 
-    AudioSystem& mAudioSystem;
     AudioSettings& mAudioSettings;
     std::shared_ptr<IAudioAsset> mStepSfx;
 
@@ -188,8 +187,8 @@ private:
 
 public:
     RpgLayer(std::shared_ptr<IFontAsset> fontAsset, uint32_t windowWidth, uint32_t windowHeight,
-             ResourceManager& resourceManager, AudioSystem& audioSystem, AudioSettings& audioSettings,
-             std::vector<Item> merchantItems, GUI::IWidget* shopWindowRoot);
+             ResourceManager& resourceManager, AudioSettings& audioSettings, std::vector<Item> merchantItems,
+             GUI::IWidget* shopWindowRoot);
 
     void setPaused(bool paused) override;
     bool isPaused() const override;

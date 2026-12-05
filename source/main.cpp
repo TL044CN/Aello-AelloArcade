@@ -48,13 +48,11 @@ void MyApp::onInit() {
 
     auto hudFont = mResourceManager->load<Aello::IFontAsset>("fonts/DejaVuSans.ttf", 20);
 
-    auto breakout = std::make_unique<Aello::BreakoutLayer>(hudFont, width, height, *mResourceManager, *mAudioSystem,
-                                                           mAudioSettings);
+    auto breakout = std::make_unique<Aello::BreakoutLayer>(hudFont, width, height, *mResourceManager, mAudioSettings);
     Aello::IPausableLayer* breakoutPtr = breakout.get();
     pushLayer(std::move(breakout));
 
-    auto snake =
-        std::make_unique<Aello::SnakeLayer>(hudFont, width, height, *mResourceManager, *mAudioSystem, mAudioSettings);
+    auto snake = std::make_unique<Aello::SnakeLayer>(hudFont, width, height, *mResourceManager, mAudioSettings);
     Aello::IPausableLayer* snakePtr = snake.get();
     pushLayer(std::move(snake));
 
@@ -66,8 +64,8 @@ void MyApp::onInit() {
     Aello::MerchantShopWindow merchantShopWindow(width, height, hudFont, merchantItems);
     Aello::GUI::IWidget* merchantShopPanel = merchantShopWindow.getRoot();
 
-    auto rpg = std::make_unique<Aello::RpgLayer>(hudFont, width, height, *mResourceManager, *mAudioSystem,
-                                                 mAudioSettings, merchantItems, merchantShopPanel);
+    auto rpg = std::make_unique<Aello::RpgLayer>(hudFont, width, height, *mResourceManager, mAudioSettings,
+                                                 merchantItems, merchantShopPanel);
     Aello::IPausableLayer* rpgPtr = rpg.get();
     pushLayer(std::move(rpg));
 
@@ -81,7 +79,7 @@ void MyApp::onInit() {
     pushLayer(std::move(sceneManagerLayer));
 
     auto musicTrack = mResourceManager->load<Aello::IAudioAsset>("audio/ec35748da5ed096f56137908b8d023bd7b502916.mp3");
-    mMusic = std::make_unique<Aello::MusicController>(*mAudioSystem, musicTrack, mAudioSettings);
+    mMusic = std::make_unique<Aello::MusicController>(musicTrack, mAudioSettings);
 
     Aello::SettingsWindow settingsWindow(width, height, hudFont, renderer, mAudioSettings, *mMusic);
     Aello::GUI::IWidget* settingsPanel = settingsWindow.getRoot();
@@ -92,7 +90,7 @@ void MyApp::onInit() {
 
     pushLayer(std::make_unique<Aello::PauseMenuLayer>(
         width, height, hudFont, sceneManagerRef, std::vector<Aello::IPausableLayer*>{breakoutPtr, snakePtr, rpgPtr},
-        mainMenuPanel, settingsPanel, * mMusic));
+        mainMenuPanel, settingsPanel, *mMusic));
 
     pushLayer(settingsWindow.releaseLayer());
     pushLayer(merchantShopWindow.releaseLayer());
